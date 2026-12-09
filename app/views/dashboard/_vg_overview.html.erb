@@ -1,0 +1,48 @@
+<%# Presentation only: use the selected controller's already-paginated records. %>
+<% content_for(:vg_page_title, 'Dashboard') %>
+<% records = (kind == 'submissions' ? @submissions : @templates).to_a %>
+<% management_path = kind == 'submissions' ? submissions_path(params.permit(:q, *Submissions::Filter::ALLOWED_PARAMS)) : templates_path(params.permit(:q)) %>
+<div class="vg-dashboard vg-report vg-ui">
+  <%= render 'shared/demo_alert' if Docuseal.demo? %>
+  <div class="vg-page-header vg-dashboard__header">
+    <div>
+      <h1 class="vg-report-title">Dashboard</h1>
+      <p class="vg-dashboard__description">Overview of <%= t(kind).downcase %> on the current page.</p>
+    </div>
+    <div class="vg-dashboard__actions">
+      <% if can?(:create, ::Template) %>
+        <%= render 'templates/upload_button' %>
+        <open-modal-mobile data-disabled="<%= !Docuseal.multitenant? %>" class="flex">
+          <%= link_to new_template_path, class: 'white-button gap-2', data: { turbo_frame: :modal, native_modal: :medium } do %>
+            <%= svg_icon('plus', class: 'w-5 h-5') %>
+            <span><%= t('create') %></span>
+          <% end %>
+        </open-modal-mobile>
+      <% end %>
+    </div>
+  </div>
+  <div class="vg-dashboard__controls">
+    <%= render 'dashboard/vg_switcher', selected: kind %>
+    <%= render 'shared/search_input' %>
+  </div>
+  <% if kind == 'submissions' %>
+    <% filter_params = params.permit(Submissions::Filter::ALLOWED_PARAMS).compact_blank %>
+    <div class="vg-report__filters vg-dashboard__filters">
+      <%= render 'submissions_filters/applied_filters', filter_params: filter_params, with_status: true %>
+      <%= render 'submissions_filters/filter_button', filter_params: filter_params %>
+      <%= render 'submissions_filters/actions', filter_params: filter_params %>
+    </div>
+    <%= render 'shared/vg_report_summary', records: records, pagy: @pagy %>
+    <%= render 'dashboard/vg_submissions_overview', records: records, management_path: management_path %>
+  <% else %>
+    <%= render 'shared/vg_template_summary' %>
+    <%= render 'dashboard/vg_templates_overview', records: records, management_path: management_path %>
+  <% end %>
+  <% order_html = capture do %>
+    <% if kind == 'templates' && params[:q].blank? && @pagy.pages > 1 && !can?(:manage, :countless) %>
+      <%= render 'shared/templates_order_select', with_recently_used: @pagy.count.present? && @pagy.count < 1_000, selected_order: selected_order %>
+    <% end %>
+  <% end %>
+  <%= render 'shared/pagination', pagy: @pagy, items_name: kind == 'templates' && records.empty? ? 'template_folders' : kind, right_additional_html: order_html %>
+  <%= render 'shared/review_form' if kind == 'templates' %>
+</div>

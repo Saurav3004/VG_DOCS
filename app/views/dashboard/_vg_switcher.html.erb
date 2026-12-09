@@ -1,0 +1,10 @@
+<form action="<%= root_path %>" method="get" id="templates_submissions_toggle" class="vg-dashboard__switcher" aria-label="Dashboard data">
+  <% [['templates', 'layout_grid'], ['submissions', 'layout_list']].each do |value, icon| %>
+    <toggle-cookies data-value="<%= value %>" data-key="dashboard_view">
+      <button class="btn btn-sm <%= selected == value ? 'btn-neutral' : 'btn-outline' %>" aria-pressed="<%= selected == value %>">
+        <%= svg_icon(icon, class: 'w-4 h-4') %>
+        <span><%= t(value) %></span>
+      </button>
+    </toggle-cookies>
+  <% end %>
+</form>

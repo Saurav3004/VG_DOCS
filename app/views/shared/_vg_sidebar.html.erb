@@ -1,0 +1,77 @@
+<%# Existing routes and permissions only. Folder context comes from existing dashboard controllers. %>
+<aside id="vg-sidebar" class="vg-sidebar vg-ui vg-ui--dark" aria-labelledby="vg-navigation-title">
+  <div class="vg-sidebar__header">
+    <a href="<%= root_path %>" class="vg-sidebar__brand" aria-label="Venture Global">
+      <%= render 'shared/vg_brand' %>
+    </a>
+    <button type="button" class="vg-sidebar__close" data-vg-nav-close aria-label="Close navigation">
+      <%= svg_icon('x', class: 'w-5 h-5') %>
+    </button>
+  </div>
+  <nav class="vg-sidebar__navigation">
+    <h2 id="vg-navigation-title" class="vg-sidebar__section">Navigation</h2>
+    <%= link_to root_path, class: 'vg-nav-link', aria: { current: ('page' if request.path.in?([root_path, dashboard_index_path])) } do %>
+      <%= svg_icon('layout_grid', class: 'w-5 h-5') %>
+      <span>Dashboard</span>
+    <% end %>
+    <% if can?(:read, Template) %>
+      <%= link_to templates_path, class: 'vg-nav-link', aria: { current: ('page' if request.path.starts_with?('/templates') && !request.path.in?([templates_archived_index_path, templates_shared_index_path])) } do %>
+        <%= svg_icon('files', class: 'w-5 h-5') %>
+        <span><%= t('templates') %></span>
+      <% end %>
+    <% end %>
+    <% if can?(:read, Submission) %>
+      <%= link_to submissions_path, class: 'vg-nav-link', aria: { current: ('page' if request.path.starts_with?('/submissions') && request.path != submissions_archived_index_path) } do %>
+        <%= svg_icon('file_text', class: 'w-5 h-5') %>
+        <span><%= t('submissions') %></span>
+      <% end %>
+    <% end %>
+    <% folder = @template_folder || @default_folder %>
+    <% if folder && can?(:read, folder) %>
+      <%= link_to folder_path(folder), class: 'vg-nav-link', aria: { current: ('page' if request.path == folder_path(folder)) } do %>
+        <%= svg_icon('folder', class: 'w-5 h-5') %>
+        <span><%= folder.name %></span>
+      <% end %>
+    <% end %>
+    <h2 class="vg-sidebar__section"><%= t('archived') %></h2>
+    <% if can?(:read, Template) %>
+      <%= link_to templates_archived_index_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == templates_archived_index_path) } do %>
+        <%= svg_icon('archive', class: 'w-5 h-5') %>
+        <span><%= t('templates') %></span>
+      <% end %>
+    <% end %>
+    <% if can?(:read, Submission) %>
+      <%= link_to submissions_archived_index_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == submissions_archived_index_path) } do %>
+        <%= svg_icon('archive', class: 'w-5 h-5') %>
+        <span><%= t('submissions') %></span>
+      <% end %>
+    <% end %>
+    <h2 class="vg-sidebar__section"><%= t('settings') %></h2>
+    <%= link_to settings_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == settings_path) } do %>
+      <%= svg_icon('adjustments', class: 'w-5 h-5') %>
+      <span><%= t('settings') %></span>
+    <% end %>
+    <%= link_to settings_account_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == settings_account_path) } do %>
+      <%= svg_icon('building', class: 'w-5 h-5') %>
+      <span><%= t('account') %></span>
+    <% end %>
+    <% if can?(:read, User) %>
+      <%= link_to settings_users_path, class: 'vg-nav-link', aria: { current: ('page' if request.path.starts_with?(settings_users_path)) } do %>
+        <%= svg_icon('users', class: 'w-5 h-5') %>
+        <span><%= t('users') %></span>
+      <% end %>
+    <% end %>
+  </nav>
+  <% if Docuseal.multitenant? || cannot?(:manage, :tenants) %>
+    <div class="vg-sidebar__support">
+      <a href="mailto:<%= Docuseal::SUPPORT_EMAIL %>" class="vg-nav-link">
+        <%= svg_icon('mail', class: 'w-5 h-5') %>
+        <span><%= Docuseal::SUPPORT_EMAIL %></span>
+      </a>
+      <div class="vg-sidebar__support-links">
+        <a href="<%= Docuseal::GITHUB_URL %>" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="<%= Docuseal::DISCORD_URL %>" target="_blank" rel="noopener noreferrer"><%= t('discord_community') %></a>
+      </div>
+    </div>
+  <% end %>
+</aside>

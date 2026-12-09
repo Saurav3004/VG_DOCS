@@ -1,0 +1,62 @@
+<% statuses = records.to_h do |record|
+     status = if record.completed_at?
+                'completed'
+              elsif record.expired?
+                'expired'
+              elsif record.submitters.any?(&:declined_at?)
+                'declined'
+              else
+                'pending'
+              end
+     [record.id, status]
+   end %>
+<div class="vg-dashboard__columns">
+  <section class="vg-card vg-dashboard__panel" aria-labelledby="vg-status-title">
+    <div class="vg-dashboard__panel-header">
+      <h2 id="vg-status-title" class="vg-visualization-title">Submission status</h2>
+    </div>
+    <p class="vg-report__context">Distribution on the current page</p>
+    <div class="vg-dashboard__statuses">
+      <% %w[pending completed declined expired].each do |status| %>
+        <% count = statuses.values.count(status) %>
+        <div>
+          <div class="vg-dashboard__status-label">
+            <span class="vg-legend"><%= t(status) %></span>
+            <span class="vg-data-label"><%= count %></span>
+          </div>
+          <div class="vg-dashboard__status-meter" aria-hidden="true">
+            <span data-status="<%= status %>" style="width: <%= records.empty? ? 0 : 100.0 * count / records.size %>%"></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+  <section class="vg-card vg-dashboard__panel" aria-labelledby="vg-submissions-title">
+    <div class="vg-dashboard__panel-header">
+      <h2 id="vg-submissions-title" class="vg-visualization-title">Submissions on this page</h2>
+      <%= link_to 'View all', management_path, class: 'link text-sm' %>
+    </div>
+    <% if records.present? %>
+      <div class="vg-dashboard__table-scroll" tabindex="0" role="region" aria-label="<%= t('submissions') %>">
+        <table class="table vg-matrix vg-dashboard__table">
+          <thead>
+            <tr><th scope="col">Document</th><th scope="col"><%= t('recipients') %></th><th scope="col"><%= t('status') %></th><th scope="col"><%= t('created_at') %></th><th scope="col"><span class="sr-only"><%= t('view') %></span></th></tr>
+          </thead>
+          <tbody>
+            <% records.each do |record| %>
+              <tr>
+                <td><%= link_to record.name.presence || record.template&.name, submission_path(record), class: 'vg-dashboard__document-link' %></td>
+                <td><%= record.submitters.map { |recipient| recipient.name.presence || recipient.email || recipient.phone }.join(', ') %></td>
+                <td><span class="badge <%= { 'completed' => 'badge-success', 'pending' => 'badge-info', 'declined' => 'badge-error', 'expired' => 'badge-warning' }.fetch(statuses[record.id]) %>"><%= t(statuses[record.id]) %></span></td>
+                <td><%= l(record.created_at.in_time_zone(current_account.timezone), format: :short, locale: current_account.locale) %></td>
+                <td><%= link_to t('view'), submission_path(record), class: 'btn btn-outline btn-sm' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="vg-dashboard__empty"><%= t('submissions_not_found') %></p>
+    <% end %>
+  </section>
+</div>

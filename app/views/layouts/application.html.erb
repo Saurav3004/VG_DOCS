@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<% vg_authentication = content_for?(:vg_authentication) && !turbo_native_app? %>
+<%# All management screens share the shell; document/editor views use plain/form. %>
+<% vg_administrator = signed_in? &&
+                       !vg_authentication && !turbo_native_app? && !turbo_frame_request? %>
+<% vg_interface = true %>
+<% vg_page_title = content_for(:vg_page_title).presence || content_for(:html_title).presence || case controller_name
+   when 'dashboard'
+     cookies.permanent[:dashboard_view] == 'submissions' ? t('submissions') : t('document_templates_html')
+   when 'templates', 'templates_dashboard', 'templates_archived', 'templates_shared', 'template_folders'
+     t('templates')
+   when 'submissions', 'submissions_dashboard', 'submissions_archived'
+     t('submissions')
+   else
+     request.path.starts_with?('/settings') ? t('settings') : 'Venture Global'
+   end %>
+<% vg_page_title = strip_tags(vg_page_title.to_s).delete_suffix(' | DocuSeal') %>
+<html data-theme="vg" lang="<%= I18n.locale %>">
+  <head>
+    <%= render 'layouts/head_tags', vg_branding: vg_interface, vg_page_title: vg_page_title %>
+    <% if Docuseal.enable_pwa? %>
+      <link rel="manifest" href="/manifest.json">
+    <% end %>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0<%= ', maximum-scale=1.0, user-scalable=no' unless vg_interface %>">
+    <%= csrf_meta_tags %>
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <% if ENV['ROLLBAR_CLIENT_TOKEN'] %>
+      <meta name="rollbar-token" content="<%= ENV.fetch('ROLLBAR_CLIENT_TOKEN', nil) %>">
+      <%= javascript_pack_tag 'rollbar', 'application', defer: true %>
+    <% else %>
+      <%= javascript_pack_tag 'application', defer: true %>
+    <% end %>
+    <% if canonical_url = content_for(:canonical_url) %>
+      <link href="<%= canonical_url %>" rel="canonical">
+    <% end %>
+    <%= stylesheet_pack_tag 'application', media: 'all', data: { turbo_track: 'dynamic' } %>
+  </head>
+  <body class="<%= vg_administrator ? 'vg-shell-page' : (vg_authentication ? 'vg-auth-page' : 'vg-standalone-page') %>">
+    <% if params[:modal].present? %>
+      <% modal_uri = Addressable::URI.parse(params[:modal]) %>
+      <% url_params = Rails.application.routes.recognize_path(modal_uri.path, method: :get) %>
+      <% if url_params[:action] == 'new' %>
+        <open-modal src="<%= url_for(**url_params, params: modal_uri.query_values) %>"></open-modal>
+      <% end %>
+    <% end %>
+    <turbo-frame id="modal"></turbo-frame>
+    <turbo-frame id="drawer"></turbo-frame>
+    <% if vg_administrator %>
+      <a href="#vg-main" class="vg-skip-link vg-ui">Skip to content</a>
+      <vg-navigation class="vg-shell" data-open="false">
+        <%= render 'shared/vg_sidebar' %>
+        <div class="vg-shell__workspace" data-vg-nav-content>
+          <%= render 'shared/navbar', vg_shell: true, page_title: vg_page_title %>
+          <main id="vg-main" class="vg-shell__main vg-ui vg-management <%= 'vg-settings' if request.path.starts_with?('/settings') %>" tabindex="-1"><%= yield %></main>
+          <footer class="vg-shell__footer vg-ui"><%= render 'shared/attribution' %></footer>
+        </div>
+        <button type="button" class="vg-navigation__backdrop" data-vg-nav-close hidden tabindex="-1" aria-label="Close navigation"></button>
+      </vg-navigation>
+    <% elsif vg_authentication %>
+      <main id="vg-main" class="vg-auth" tabindex="-1"><%= yield %></main>
+      <footer class="vg-auth__footer vg-ui"><%= render 'shared/attribution' %></footer>
+    <% else %>
+      <%= render turbo_native_app? ? 'shared/native_navbar' : 'shared/navbar' %>
+      <main class="vg-ui vg-management max-w-6xl mx-auto px-4 md:px-2 mb-8"><%= yield %></main>
+    <% end %>
+    <% if flash.present? %>
+      <div class="<%= 'vg-ui' if vg_interface %>"><%= render 'shared/flash' %></div>
+    <% end %>
+    <%= render 'shared/body_scripts' %>
+  </body>
+</html>

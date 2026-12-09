@@ -1,0 +1,14 @@
+<%# Summarize only already-loaded records; this partial never queries aggregates. %>
+<% unless turbo_native_app? %>
+  <section class="vg-report vg-ui" aria-label="<%= t('submissions') %>">
+    <p class="vg-report__context">Current page · <%= records.size %> <%= t('submissions').downcase %><% if pagy.pages > 1 %> · <%= pagy.page %> / <%= pagy.pages %><% end %></p>
+    <div class="vg-report__grid">
+      <% [[t('all'), records.size], [t('pending'), records.count { |record| !record.completed_at? && !record.archived_at? && !record.expired? && record.submitters.none?(&:declined_at?) }], [t('completed'), records.count(&:completed_at?)]].each do |label, value| %>
+        <div class="vg-kpi">
+          <div class="vg-kpi__value"><%= value %></div>
+          <div class="vg-kpi__label"><%= label %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

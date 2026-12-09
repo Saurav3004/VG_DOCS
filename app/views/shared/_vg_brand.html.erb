@@ -1,0 +1,10 @@
+<%# Phase 1: temporary typographic placeholder, not the official Venture Global logo.
+    Shared public SVGs are replaceable without editing individual application views.
+    Used by VG authentication and navigation; it does not replace DocuSeal attribution.
+    Optional locals: compact: true (monogram only), class: additional wrapper classes. %>
+<span class="vg-brand <%= local_assigns[:class] %>" role="img" aria-label="Venture Global">
+  <%= image_tag '/branding/vg-monogram.svg', class: 'vg-brand__mark', alt: '', aria: { hidden: true }, width: 84, height: 72 %>
+  <% unless local_assigns[:compact] %>
+    <%= image_tag '/branding/vg-wordmark.svg', class: 'vg-brand__wordmark', alt: '', aria: { hidden: true }, width: 300, height: 38 %>
+  <% end %>
+</span>

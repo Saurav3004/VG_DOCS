@@ -1,0 +1,503 @@
+// Shared presentation for Rails fragments and Vue control regions. Document
+// pages and signature canvases stay outside .vg-ui. Existing geometry, loading
+// children, DOM IDs and action hooks remain owned by their original components.
+.vg-ui {
+  color: var(--vg-text-primary);
+  font-family: var(--vg-font-family);
+  font-size: var(--vg-font-size-body);
+  line-height: var(--vg-line-height-body);
+}
+
+.vg-ui :where(button, input, select, textarea) {
+  font-family: var(--vg-font-family);
+}
+
+.vg-ui :where(a[href], button, input, select, textarea, [tabindex]):focus-visible,
+.vg-brand:focus-visible {
+  outline: var(--vg-focus-width) solid var(--vg-focus);
+  outline-offset: var(--vg-focus-offset);
+}
+
+.vg-ui--dark {
+  --vg-focus: var(--vg-focus-on-dark);
+}
+
+// A few existing teleported controls are their own interface root. Preserve
+// accessible foregrounds there as well as on controls inside panel scopes.
+.vg-ui:is(.btn, .base-button, .white-button) {
+  font-weight: var(--vg-font-weight-medium);
+  border-radius: var(--vg-radius-control);
+  text-transform: none;
+}
+
+.vg-ui:is(.btn-neutral, .btn-primary, .base-button) {
+  background-color: var(--vg-primary);
+  border-color: var(--vg-primary);
+  color: var(--vg-primary-foreground);
+}
+
+.vg-ui:is(.btn, .base-button, .white-button):is(:disabled, .btn-disabled, [aria-disabled='true']) {
+  background-color: var(--vg-disabled-background);
+  border-color: var(--vg-border);
+  color: var(--vg-disabled-foreground);
+}
+
+.vg-ui:is(.btn, .base-button, .white-button):focus-visible {
+  outline: var(--vg-focus-width) solid var(--vg-focus);
+  outline-offset: var(--vg-focus-offset);
+}
+
+.vg-ui :is(.btn, .base-button, .white-button):not(.btn-xs, .btn-lg) {
+  font-size: var(--vg-font-size-small);
+  font-weight: var(--vg-font-weight-medium);
+  text-transform: none;
+}
+
+.vg-ui :is(.base-button, .white-button):not(.btn-xs, .btn-sm, .btn-circle, .btn-square) {
+  min-height: var(--vg-control-height);
+  border-radius: var(--vg-radius-control);
+}
+
+.vg-ui :is(.base-button, .btn-primary) {
+  border-color: var(--vg-primary);
+  background-color: var(--vg-primary);
+  color: var(--vg-primary-foreground);
+}
+
+.vg-ui .btn-secondary {
+  border-color: var(--vg-secondary);
+  background-color: var(--vg-secondary);
+  color: var(--vg-secondary-foreground);
+}
+
+.vg-ui :is(.white-button, .btn-outline) {
+  border-width: var(--vg-border-width);
+  border-color: var(--vg-primary);
+  background-color: var(--vg-surface);
+  color: var(--vg-primary);
+}
+
+.vg-ui .btn-outline.btn-error {
+  border-color: var(--vg-error);
+  color: var(--vg-error);
+}
+
+.vg-ui .btn-accent {
+  border-color: var(--vg-brand-accent);
+  background-color: var(--vg-accent);
+  color: var(--vg-accent-foreground);
+}
+
+@media (hover: hover) {
+  .vg-ui:is(.btn-neutral, .btn-primary, .base-button):not(:disabled, .btn-disabled, [aria-disabled='true']):hover {
+    background-color: var(--vg-primary-hover);
+    border-color: var(--vg-primary-hover);
+  }
+
+  .vg-ui :is(.base-button, .btn-primary):not(:disabled, .btn-disabled, [aria-disabled='true'], .btn-outline):hover {
+    border-color: var(--vg-primary-hover);
+    background-color: var(--vg-primary-hover);
+  }
+
+  .vg-ui .btn-secondary:not(:disabled, .btn-disabled, [aria-disabled='true'], .btn-outline):hover {
+    border-color: var(--vg-secondary-hover);
+    background-color: var(--vg-secondary-hover);
+  }
+
+  .vg-ui :is(.white-button, .btn-outline):not(:disabled, .btn-disabled, [aria-disabled='true']):hover {
+    background-color: var(--vg-surface-hover);
+    color: var(--vg-primary);
+  }
+
+  .vg-ui .btn-outline.btn-error:not(:disabled, .btn-disabled, [aria-disabled='true']):hover {
+    background-color: var(--vg-error-surface);
+    color: var(--vg-error);
+  }
+}
+
+// Preserve the existing .enabled/.disabled children and JavaScript disabling.
+.vg-ui :is(.btn, .base-button, .white-button):is(:disabled, .btn-disabled, [aria-disabled='true']) {
+  border-color: var(--vg-border);
+  background-color: var(--vg-disabled-background);
+  color: var(--vg-disabled-foreground);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.vg-ui [aria-busy='true'] {
+  cursor: progress;
+}
+
+.vg-ui :is(.base-input, .base-select, .base-textarea, .input, .select, .textarea) {
+  border-width: var(--vg-border-width);
+  border-color: var(--vg-control-border);
+  border-radius: var(--vg-radius-control);
+  background-color: var(--vg-surface);
+  color: var(--vg-text-primary);
+  font-size: var(--vg-font-size-body);
+  font-weight: var(--vg-font-weight-regular);
+  box-shadow: none;
+}
+
+.vg-ui :is(.btn, .base-button, .white-button) {
+  border-radius: var(--vg-radius-control);
+  box-shadow: none;
+  text-transform: none;
+  font-weight: var(--vg-font-weight-medium);
+}
+
+.vg-ui .btn:not(.btn-primary, .btn-secondary, .btn-neutral, .btn-accent, .btn-error, .btn-success, .btn-warning, .btn-info, .base-button, .white-button, .btn-outline, .btn-ghost, .btn-link) {
+  background-color: var(--vg-surface);
+  border-color: var(--vg-control-border);
+  color: var(--vg-text-primary);
+}
+
+.vg-ui .btn-neutral {
+  background-color: var(--vg-primary);
+  border-color: var(--vg-primary);
+  color: var(--vg-primary-foreground);
+}
+
+.vg-ui .btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--vg-text-primary);
+}
+
+.vg-ui .btn-link {
+  color: var(--vg-text-primary);
+  text-underline-offset: 3px;
+}
+
+.vg-ui .btn-error:not(.btn-outline) {
+  background-color: var(--vg-error);
+  border-color: var(--vg-error);
+  color: var(--vg-error-foreground);
+}
+
+.vg-ui :is(.btn-success, .btn-warning):not(.btn-outline) {
+  background-color: var(--vg-success);
+  border-color: var(--vg-control-border);
+  color: var(--vg-text-primary);
+}
+
+.vg-ui .btn-warning:not(.btn-outline) {
+  background-color: var(--vg-warning);
+}
+
+.vg-ui :is(.label, .label-text) {
+  color: var(--vg-text-primary);
+  font-size: var(--vg-font-size-small);
+  font-weight: var(--vg-font-weight-medium);
+}
+
+.vg-ui :is(.label-text-alt, .helper-text) {
+  color: var(--vg-text-secondary);
+  font-size: var(--vg-font-size-small);
+  line-height: var(--vg-line-height-body);
+}
+
+.vg-ui :is(.checkbox, .radio, .toggle) {
+  color: var(--vg-primary);
+  border-color: var(--vg-control-border);
+  accent-color: var(--vg-primary);
+}
+
+.vg-ui .toggle:checked {
+  border-color: var(--vg-primary);
+  background-color: var(--vg-primary);
+  color: var(--vg-primary-foreground);
+}
+
+.vg-ui .dropdown-content,
+.dropdown-content.vg-ui {
+  padding: var(--vg-space-2);
+  border: var(--vg-border-width) solid var(--vg-border);
+  border-radius: var(--vg-radius-card);
+  background-color: var(--vg-surface-elevated);
+  color: var(--vg-text-primary);
+  font-size: var(--vg-font-size-small);
+  box-shadow: var(--vg-shadow-dialog);
+  max-width: calc(100vw - var(--vg-space-8));
+}
+
+.vg-ui .menu :where(li > a, li > button, li > label, li > details > summary) {
+  min-height: var(--vg-control-height-small);
+  border-radius: var(--vg-radius-control);
+  font-weight: var(--vg-font-weight-regular);
+  text-transform: none;
+}
+
+.vg-ui .menu :where(li > a, li > button):is(.active, [aria-current='page']) {
+  background-color: var(--vg-color-ice-200);
+  color: var(--vg-text-primary);
+  font-weight: var(--vg-font-weight-medium);
+}
+
+.vg-ui :is(.tabs, .join) {
+  gap: var(--vg-space-1);
+}
+
+.vg-ui .tab {
+  height: var(--vg-control-height);
+  color: var(--vg-text-secondary);
+  font-size: var(--vg-font-size-small);
+  text-transform: none;
+}
+
+.vg-ui .tab-active {
+  color: var(--vg-text-primary);
+  border-color: var(--vg-primary);
+  font-weight: var(--vg-font-weight-medium);
+}
+
+.vg-ui .tooltip {
+  --tooltip-color: var(--vg-primary);
+  --tooltip-text-color: var(--vg-primary-foreground);
+}
+
+.vg-ui .tooltip::before {
+  font-family: var(--vg-font-family);
+  font-size: var(--vg-font-size-caption);
+  font-weight: var(--vg-font-weight-regular);
+}
+
+.vg-ui .badge {
+  border-radius: var(--vg-radius-control);
+  min-height: 24px;
+  height: auto;
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.vg-ui .progress {
+  color: var(--vg-primary);
+  background-color: var(--vg-color-ice-300);
+}
+
+.vg-ui :is(.loading, .animate-spin) { color: currentColor; }
+
+.vg-ui .collapse {
+  border: var(--vg-border-width) solid var(--vg-border);
+  border-radius: var(--vg-radius-card);
+  background-color: var(--vg-surface);
+}
+
+.vg-ui .collapse-title { font-weight: var(--vg-font-weight-medium); }
+
+.vg-ui .table-stack {
+  color: var(--vg-text-primary);
+  font-size: var(--vg-font-size-small);
+}
+
+.vg-ui .table-stack th {
+  background-color: var(--vg-surface-subtle);
+  color: var(--vg-text-secondary);
+  font-weight: var(--vg-font-weight-medium);
+}
+
+@media (hover: hover) {
+  .vg-ui :is(.btn-neutral, .btn-error):not(:disabled, .btn-disabled, .btn-outline):hover { background-color: var(--vg-secondary); border-color: var(--vg-secondary); }
+  .vg-ui .btn-ghost:not(:disabled, .btn-disabled):hover,
+  .vg-ui .menu :where(li > a, li > button):hover { background-color: var(--vg-surface-hover); color: var(--vg-text-primary); }
+}
+
+@media (max-width: 767px) {
+  .vg-ui .table-stack tr {
+    border: var(--vg-border-width) solid var(--vg-border);
+    border-radius: var(--vg-radius-card);
+    background-color: var(--vg-surface);
+  }
+  .vg-ui .table-stack td[data-label]::before { color: var(--vg-text-secondary); }
+}
+
+// Control heights, widths, textarea resizing, and document-field font sizing
+// remain owned by existing components. Do not override their inline geometry.
+.vg-ui :is(.base-input, .base-textarea)::placeholder {
+  color: var(--vg-text-secondary);
+  opacity: 1;
+}
+
+.vg-ui :is(.base-input, .base-select, .base-textarea):focus {
+  border-color: var(--vg-primary);
+}
+
+.vg-ui :is(.base-input, .base-select, .base-textarea)[aria-invalid='true'] {
+  border-color: var(--vg-error);
+}
+
+.vg-ui :is(.base-input, .base-select, .base-textarea):disabled {
+  border-color: var(--vg-border);
+  background-color: var(--vg-disabled-background);
+  color: var(--vg-disabled-foreground);
+  cursor: not-allowed;
+}
+
+.vg-ui :is(.base-checkbox, .base-radio) {
+  border-color: var(--vg-control-border);
+  background-color: var(--vg-surface);
+  color: var(--vg-primary);
+  accent-color: var(--vg-primary);
+}
+
+.vg-ui :is(.base-checkbox, .base-radio):checked,
+.vg-ui .base-checkbox:indeterminate {
+  border-color: var(--vg-primary);
+  background-color: var(--vg-primary);
+}
+
+.vg-ui :is(.base-checkbox, .base-radio):disabled {
+  cursor: not-allowed;
+}
+
+.vg-ui .card,
+.vg-card {
+  border: var(--vg-border-width) solid var(--vg-border);
+  border-radius: var(--vg-radius-card);
+  background-color: var(--vg-surface);
+  color: var(--vg-text-primary);
+  box-shadow: var(--vg-shadow-card);
+}
+
+.vg-card__body {
+  padding: var(--vg-space-6);
+}
+
+.vg-table-container {
+  max-width: 100%;
+  overflow-x: auto;
+  border: var(--vg-border-width) solid var(--vg-border);
+  border-radius: var(--vg-radius-card);
+  background-color: var(--vg-surface);
+}
+
+.vg-ui :is(.vg-table, .table):not(.table-stack) {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--vg-text-primary);
+  font-size: var(--vg-font-size-small);
+}
+
+.vg-ui :is(.vg-table, .table):not(.table-stack) :is(th, td) {
+  padding: var(--vg-space-3) var(--vg-space-4);
+  border-bottom: var(--vg-border-width) solid var(--vg-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.vg-ui :is(.vg-table, .table):not(.table-stack) th {
+  background-color: var(--vg-surface-subtle);
+  color: var(--vg-text-secondary);
+  font-weight: var(--vg-font-weight-medium);
+}
+
+.vg-ui :is(.vg-table, .table):not(.table-stack) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (hover: hover) {
+  .vg-ui :is(.vg-table, .table):not(.table-stack) tbody tr:hover {
+    background-color: var(--vg-surface-hover);
+  }
+}
+
+.vg-ui .badge {
+  border-color: var(--vg-border);
+  background-color: var(--vg-color-steel-tint);
+  color: var(--vg-text-primary);
+  font-weight: var(--vg-font-weight-medium);
+  text-transform: none;
+}
+
+.vg-ui .badge.badge-info {
+  border-color: var(--vg-information);
+  background-color: var(--vg-information-surface);
+  color: var(--vg-text-primary);
+}
+
+.vg-ui .badge.badge-success {
+  border-color: var(--vg-success-indicator);
+  background-color: var(--vg-success);
+  color: var(--vg-success-foreground);
+}
+
+.vg-ui .badge.badge-warning {
+  border-color: var(--vg-warning-indicator);
+  background-color: var(--vg-warning);
+  color: var(--vg-warning-foreground);
+}
+
+.vg-ui .badge.badge-error {
+  border-color: var(--vg-error);
+  background-color: var(--vg-error-surface);
+  color: var(--vg-error);
+}
+
+.vg-ui .alert {
+  border: var(--vg-border-width) solid var(--vg-control-border);
+  border-radius: var(--vg-radius-control);
+  background-color: var(--vg-information-surface);
+  color: var(--vg-text-primary);
+  box-shadow: none;
+}
+
+.vg-ui .alert.alert-success {
+  background-color: var(--vg-success);
+  color: var(--vg-success-foreground);
+}
+
+.vg-ui .alert.alert-warning {
+  border-color: var(--vg-warning-indicator);
+  background-color: var(--vg-warning);
+  color: var(--vg-warning-foreground);
+}
+
+.vg-ui .alert.alert-error {
+  border-color: var(--vg-error);
+  background-color: var(--vg-error-surface);
+  color: var(--vg-error);
+}
+
+.vg-ui .modal-box,
+.modal-box.vg-ui {
+  border: var(--vg-border-width) solid var(--vg-border);
+  border-radius: var(--vg-radius-card);
+  background-color: var(--vg-surface);
+  color: var(--vg-text-primary);
+  box-shadow: var(--vg-shadow-dialog);
+}
+
+// Shared identity styles apply only to the new, unused VG partial. They do not
+// replace DocuSeal marks or attribution in any existing interface.
+.vg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vg-space-3);
+  max-width: 100%;
+  color: var(--vg-text-primary);
+}
+
+.vg-brand__mark {
+  display: block;
+  flex-shrink: 0;
+  width: var(--vg-control-height);
+  height: var(--vg-control-height);
+}
+
+.vg-brand__wordmark {
+  display: block;
+  min-width: 0;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 639px) {
+  .vg-card__body {
+    padding: var(--vg-space-4);
+  }
+
+  .vg-brand__wordmark {
+    width: 176px;
+  }
+}

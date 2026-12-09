@@ -1,0 +1,26 @@
+<header class="vg-topbar vg-ui">
+  <div class="vg-topbar__context">
+    <button type="button" class="vg-topbar__menu" data-vg-nav-toggle aria-controls="vg-sidebar" aria-expanded="false" aria-label="Open navigation">
+      <%= svg_icon('list', class: 'w-6 h-6') %>
+    </button>
+    <div class="vg-topbar__heading">
+      <div class="vg-topbar__title"><%= page_title %></div>
+      <div class="vg-topbar__account"><%= current_account.name %></div>
+    </div>
+  </div>
+  <div class="vg-topbar__actions">
+    <% if current_account.testing? %>
+      <span class="vg-topbar__test-mode <%= 'vg-topbar__test-mode--mobile' if current_user != true_user %>"><%= t('test_mode') %></span>
+    <% end %>
+    <% if Docuseal.demo? %>
+      <a href="https://docuseal.com/sign_up" class="btn btn-neutral btn-sm btn-outline"><%= t('sign_up') %></a>
+      <span class="vg-topbar__extra"><%= render 'shared/github_button' %></span>
+    <% else %>
+      <div class="vg-topbar__existing-actions">
+        <%= render 'shared/navbar_buttons' %>
+        <%= link_to t('settings'), settings_profile_index_path, class: 'vg-topbar__settings', id: 'account_settings_button' %>
+      </div>
+    <% end %>
+    <%= render 'shared/profile_menu', vg: true %>
+  </div>
+</header>

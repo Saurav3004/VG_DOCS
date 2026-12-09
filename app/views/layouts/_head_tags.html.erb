@@ -1,0 +1,12 @@
+<title>
+  <% if local_assigns[:vg_branding] %>
+    <%= "#{local_assigns[:vg_page_title]} | Venture Global" %>
+  <% else %>
+    <%= turbo_native_app? ? content_for(:native_title) : (content_for(:html_title) || (signed_in? ? 'DocuSeal' : 'DocuSeal | Open Source Document Signing')) %>
+  <% end %>
+</title>
+<%= render 'shared/meta', vg_branding: local_assigns[:vg_branding], vg_page_title: local_assigns[:vg_page_title] %>
+<% if turbo_native_app? %>
+  <meta name="turbo-cache-control" content="no-preview">
+  <%= render 'layouts/native_styles' %>
+<% end %>

@@ -1,0 +1,156 @@
+// Shared application palette. Apply .vg-ui to interface controls and panels,
+// never to PDF pages, signature canvases or dynamic document content.
+:root {
+  // Supplied palette: all 37 distinct values, with no generated solid shades.
+  --vg-color-blue: #2B3240;
+  --vg-color-red: #EF3415;
+  --vg-color-white: #FFFFFF;
+  --vg-color-ice-50: #F9FDFE;
+  --vg-color-ice-100: #F4FAFC;
+  --vg-color-ice-200: #E9F5F9;
+  --vg-color-ice-300: #DEEFF7;
+  --vg-color-ice-400: #D3EAF4;
+  --vg-color-ice-500: #C8E5F1;
+  --vg-color-light-gray: #EAEAEC;
+  --vg-color-scarlet: #F25D44;
+  --vg-color-red-300: #F58572;
+  --vg-color-red-200: #F9AEA1;
+  --vg-color-red-tint: #FEEBE8;
+  --vg-color-dark-gray: #555B67;
+  --vg-color-medium-gray: #80848D;
+  --vg-color-border-gray: #D4D6D9;
+  --vg-color-steel: #487391;
+  --vg-color-steel-light: #7696AC;
+  --vg-color-steel-pale: #A3B9C8;
+  --vg-color-steel-tint: #E8EDF1;
+  --vg-color-slate: #9598A0;
+  --vg-color-data-blue: #5199C8;
+  --vg-color-teal: #58ADAD;
+  --vg-color-maroon: #8A3839;
+  --vg-color-teal-light: #82C2C2;
+  --vg-color-maroon-light: #A76A6B;
+  --vg-color-teal-pale: #ABD6D6;
+  --vg-color-maroon-pale: #C59B9C;
+  --vg-color-teal-tint: #EAF5F5;
+  --vg-color-maroon-tint: #F0E6E6;
+  --vg-color-slate-light: #BFC1C6;
+  --vg-color-data-blue-light: #7CB2D6;
+  --vg-color-slate-pale: #DFE0E2;
+  --vg-color-data-blue-pale: #A8CCE3;
+  --vg-color-slate-tint: #F4F5F6;
+  --vg-color-data-blue-tint: #E9F2F8;
+
+  --vg-primary: var(--vg-color-blue);
+  --vg-primary-foreground: var(--vg-color-white);
+  --vg-primary-hover: var(--vg-color-dark-gray);
+  --vg-secondary: var(--vg-color-dark-gray);
+  --vg-secondary-foreground: var(--vg-color-white);
+  --vg-secondary-hover: var(--vg-color-blue);
+  --vg-brand-accent: var(--vg-color-red);
+  // White/red is only 4.06:1, and blue/red is 3.17:1. Neither is an AA
+  // normal-text pairing. Accent components use the supplied light red tint;
+  // solid red is reserved for brand accents, focus, and non-text indicators.
+  --vg-accent: var(--vg-color-red-tint);
+  --vg-accent-foreground: var(--vg-color-blue);
+  --vg-background: var(--vg-color-ice-100);
+  --vg-surface: var(--vg-color-white);
+  --vg-surface-subtle: var(--vg-color-ice-50);
+  --vg-surface-hover: var(--vg-color-ice-200);
+  --vg-text-primary: var(--vg-color-blue);
+  --vg-text-secondary: var(--vg-color-dark-gray);
+  --vg-border: var(--vg-color-border-gray);
+  // The light border is decorative (1.46:1 against white). Interactive control
+  // boundaries use medium gray (3.75:1); readable secondary text uses dark gray.
+  --vg-control-border: var(--vg-color-medium-gray);
+  --vg-focus: var(--vg-color-red);
+  --vg-focus-on-dark: var(--vg-color-white);
+  --vg-disabled-background: var(--vg-color-light-gray);
+  --vg-disabled-foreground: var(--vg-color-dark-gray);
+  // No accessible amber or dark green was supplied. Warning uses a red-tinted
+  // surface with blue text; success uses a teal-tinted surface with blue text.
+  // Always pair these with status labels/icons rather than color alone.
+  --vg-success: var(--vg-color-teal-tint);
+  --vg-success-foreground: var(--vg-color-blue);
+  --vg-success-indicator: var(--vg-color-teal);
+  --vg-warning: var(--vg-color-red-tint);
+  --vg-warning-foreground: var(--vg-color-blue);
+  --vg-warning-indicator: var(--vg-color-red);
+  --vg-error: var(--vg-color-maroon);
+  --vg-error-foreground: var(--vg-color-white);
+  --vg-error-surface: var(--vg-color-maroon-tint);
+  --vg-information: var(--vg-color-steel);
+  --vg-information-foreground: var(--vg-color-white);
+  --vg-information-surface: var(--vg-color-data-blue-tint);
+
+  --vg-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --vg-font-weight-light: 300;
+  --vg-font-weight-regular: 400;
+  --vg-font-weight-medium: 500;
+  --vg-font-weight-bold: 700;
+  --vg-line-height-body: 1.5;
+  --vg-line-height-heading: 1.25;
+  --vg-font-size-caption: 0.75rem;
+  --vg-font-size-small: 0.875rem;
+  --vg-font-size-body: 1rem;
+  --vg-font-size-lead: 1.125rem;
+  --vg-font-size-heading: 1.5rem;
+  --vg-font-size-page-title: 2rem;
+  --vg-report-title-size: 20pt;
+  --vg-report-title-weight: var(--vg-font-weight-bold);
+  --vg-visualization-title-size: 12pt;
+  --vg-visualization-title-weight: var(--vg-font-weight-bold);
+  --vg-slicer-size: 10pt;
+  --vg-slicer-weight: var(--vg-font-weight-regular);
+  --vg-legend-size: 10pt;
+  --vg-legend-weight: var(--vg-font-weight-regular);
+  --vg-matrix-size: 10pt;
+  --vg-matrix-weight: var(--vg-font-weight-regular);
+  --vg-kpi-value-size: 38pt;
+  --vg-kpi-value-weight: var(--vg-font-weight-regular);
+  --vg-kpi-label-size: 11pt;
+  --vg-kpi-label-weight: var(--vg-font-weight-regular);
+  --vg-descriptive-size: 9pt;
+  --vg-descriptive-weight: var(--vg-font-weight-regular);
+  --vg-axis-label-size: 8pt;
+  --vg-axis-label-weight: var(--vg-font-weight-medium);
+  --vg-data-label-size: 8pt;
+  --vg-data-label-weight: var(--vg-font-weight-medium);
+
+  --vg-space-unit: 4px;
+  --vg-space-1: 4px;
+  --vg-space-2: 8px;
+  --vg-space-3: 12px;
+  --vg-space-4: 16px;
+  --vg-space-5: 20px;
+  --vg-space-6: 24px;
+  --vg-space-8: 32px;
+  --vg-space-10: 40px;
+  --vg-space-12: 48px;
+  --vg-space-16: 64px;
+  --vg-radius-control: 4px;
+  --vg-radius-card: 8px;
+  --vg-radius-pill: 9999px;
+  --vg-border-width: 1px;
+  --vg-border-width-strong: 2px;
+  // Shadows use only the existing VG Blue RGB channels with transparency.
+  --vg-shadow-small: 0 1px 3px rgb(43 50 64 / 0.08);
+  --vg-shadow-card: 0 4px 16px rgb(43 50 64 / 0.08);
+  --vg-shadow-dialog: 0 12px 32px rgb(43 50 64 / 0.16);
+  --vg-content-width: 1200px;
+  --vg-form-width: 560px;
+  --vg-dialog-width: 640px;
+  --vg-control-height: 44px;
+  --vg-control-height-small: 36px;
+  --vg-focus-width: 2px;
+  --vg-focus-offset: 3px;
+  --vg-surface-elevated: var(--vg-color-white);
+  --vg-divider: var(--vg-color-border-gray);
+  --vg-action-tertiary: var(--vg-color-blue);
+  --vg-action-destructive: var(--vg-color-maroon);
+  --vg-data-series-1: var(--vg-color-steel);
+  --vg-data-series-2: var(--vg-color-teal);
+  --vg-data-series-3: var(--vg-color-maroon);
+  --vg-data-series-4: var(--vg-color-data-blue);
+  --vg-data-series-5: var(--vg-color-slate);
+  --vg-data-series-6: var(--vg-color-teal-light);
+}

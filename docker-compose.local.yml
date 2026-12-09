@@ -1,0 +1,28 @@
+
+services:
+  app:
+    image: docuseal-local:1.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./docuseal:/data/docuseal
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/docuseal
+      RAILS_ENV: production
+
+  postgres:
+    image: postgres:18
+    volumes:
+      - ./pg_data:/var/lib/postgresql/18/docker
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: docuseal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5

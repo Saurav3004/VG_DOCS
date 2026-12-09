@@ -1,0 +1,44 @@
+<div class="vg-dashboard__columns">
+  <section class="vg-card vg-dashboard__panel" aria-labelledby="vg-folders-title">
+    <div class="vg-dashboard__panel-header"><h2 id="vg-folders-title" class="vg-visualization-title">Folders on this page</h2></div>
+    <div class="vg-dashboard__folders">
+      <% if @show_default_folder %>
+        <%= link_to @default_folder.name, folder_path(@default_folder), class: 'vg-dashboard__folder-link' %>
+      <% end %>
+      <% if @show_shared_folder %>
+        <%= link_to t('shared'), templates_shared_index_path, class: 'vg-dashboard__folder-link' %>
+      <% end %>
+      <% @template_folders.each do |folder| %>
+        <%= link_to folder.name, folder_path(folder), class: 'vg-dashboard__folder-link' %>
+      <% end %>
+      <% if @template_folders.empty? && !@show_default_folder && !@show_shared_folder %>
+        <p class="vg-dashboard__empty">No folders on this page.</p>
+      <% end %>
+    </div>
+  </section>
+  <section class="vg-card vg-dashboard__panel" aria-labelledby="vg-templates-title">
+    <div class="vg-dashboard__panel-header">
+      <h2 id="vg-templates-title" class="vg-visualization-title">Templates on this page</h2>
+      <%= link_to 'View all', management_path, class: 'link text-sm' %>
+    </div>
+    <% if records.present? %>
+      <div class="vg-dashboard__table-scroll" tabindex="0" role="region" aria-label="<%= t('templates') %>">
+        <table class="table vg-matrix vg-dashboard__table">
+          <thead><tr><th scope="col"><%= t('templates') %></th><th scope="col">Owner</th><th scope="col"><%= t('created_at') %></th><th scope="col"><span class="sr-only"><%= t('view') %></span></th></tr></thead>
+          <tbody>
+            <% records.each do |record| %>
+              <tr>
+                <td><%= link_to record.name, template_path(record), class: 'vg-dashboard__document-link' %></td>
+                <td><%= record.author.full_name.presence || record.author.email %></td>
+                <td><%= l(record.created_at.in_time_zone(current_account.timezone), format: :short, locale: current_account.locale) %></td>
+                <td><%= link_to t('view'), template_path(record), class: 'btn btn-outline btn-sm' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="vg-dashboard__empty"><%= t('templates_not_found') %></p>
+    <% end %>
+  </section>
+</div>

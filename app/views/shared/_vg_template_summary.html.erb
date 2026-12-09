@@ -1,0 +1,14 @@
+<%# Only the visible records and existing pagination are summarized. %>
+<% unless turbo_native_app? %>
+  <section class="vg-report vg-ui" aria-label="<%= t('templates') %>">
+    <p class="vg-report__context">Current page · <%= @pagy.page %> / <%= @pagy.pages %></p>
+    <div class="vg-report__grid">
+      <% [[t('templates'), @templates.size], [t('folders'), @template_folders.size + (@show_default_folder ? 1 : 0) + (@show_shared_folder ? 1 : 0)], [t('page'), @pagy.page]].each do |label, value| %>
+        <div class="vg-kpi">
+          <div class="vg-kpi__value"><%= value %></div>
+          <div class="vg-kpi__label"><%= label %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>
