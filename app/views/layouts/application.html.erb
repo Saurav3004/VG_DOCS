@@ -4,16 +4,17 @@
 <% vg_administrator = signed_in? &&
                        !vg_authentication && !turbo_native_app? && !turbo_frame_request? %>
 <% vg_interface = true %>
-<% vg_page_title = content_for(:vg_page_title).presence || content_for(:html_title).presence || case controller_name
-   when 'dashboard'
-     cookies.permanent[:dashboard_view] == 'submissions' ? t('submissions') : t('document_templates_html')
-   when 'templates', 'templates_dashboard', 'templates_archived', 'templates_shared', 'template_folders'
-     t('templates')
-   when 'submissions', 'submissions_dashboard', 'submissions_archived'
-     t('submissions')
-   else
-     request.path.starts_with?('/settings') ? t('settings') : 'Venture Global'
-   end %>
+<% vg_page_title = content_for(:vg_page_title).presence || content_for(:html_title).presence ||
+                   case controller_name
+                   when 'dashboard'
+                     cookies.permanent[:dashboard_view] == 'submissions' ? t('submissions') : t('document_templates_html')
+                   when 'templates', 'templates_dashboard', 'templates_archived', 'templates_shared', 'template_folders'
+                     t('templates')
+                   when 'submissions', 'submissions_dashboard', 'submissions_archived'
+                     t('submissions')
+                   else
+                     request.path.starts_with?('/settings') ? t('settings') : 'Venture Global'
+                   end %>
 <% vg_page_title = strip_tags(vg_page_title.to_s).delete_suffix(' | DocuSeal').delete_suffix(' | Venture Global') %>
 <html data-theme="vg" lang="<%= I18n.locale %>">
   <head>
