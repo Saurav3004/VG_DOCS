@@ -52,7 +52,7 @@
   // solid red is reserved for brand accents, focus, and non-text indicators.
   --vg-accent: var(--vg-color-red-tint);
   --vg-accent-foreground: var(--vg-color-blue);
-  --vg-background: var(--vg-color-ice-100);
+  --vg-background: var(--vg-color-slate-tint);
   --vg-surface: var(--vg-color-white);
   --vg-surface-subtle: var(--vg-color-ice-50);
   --vg-surface-hover: var(--vg-color-ice-200);
@@ -127,16 +127,17 @@
   --vg-space-10: 40px;
   --vg-space-12: 48px;
   --vg-space-16: 64px;
-  --vg-radius-control: 4px;
-  --vg-radius-card: 8px;
+  --vg-radius-control: 8px;
+  --vg-radius-card: 16px;
+  --vg-radius-sidebar: 24px;
   --vg-radius-pill: 9999px;
   --vg-border-width: 1px;
   --vg-border-width-strong: 2px;
   // Shadows use only the existing VG Blue RGB channels with transparency.
   --vg-shadow-small: 0 1px 3px rgb(43 50 64 / 0.08);
-  --vg-shadow-card: 0 4px 16px rgb(43 50 64 / 0.08);
+  --vg-shadow-card: 0 2px 8px rgb(43 50 64 / 0.04);
   --vg-shadow-dialog: 0 12px 32px rgb(43 50 64 / 0.16);
-  --vg-content-width: 1200px;
+  --vg-content-width: 1440px;
   --vg-form-width: 560px;
   --vg-dialog-width: 640px;
   --vg-control-height: 44px;
@@ -144,7 +145,7 @@
   --vg-focus-width: 2px;
   --vg-focus-offset: 3px;
   --vg-surface-elevated: var(--vg-color-white);
-  --vg-divider: var(--vg-color-border-gray);
+  --vg-divider: var(--vg-color-steel-tint);
   --vg-action-tertiary: var(--vg-color-blue);
   --vg-action-destructive: var(--vg-color-maroon);
   --vg-data-series-1: var(--vg-color-steel);

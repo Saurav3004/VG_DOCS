@@ -8,4 +8,9 @@
     </a>
   </div>
 <% end %>
+<% unless turbo_native_app? %>
+  <div class="vg-page-header">
+    <h1><%= t('settings') %></h1>
+  </div>
+<% end %>
 <%= render 'shared/settings_nav', expanded: true %>

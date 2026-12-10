@@ -1,5 +1,5 @@
 <% unless turbo_native_app? %>
-  <form action="<%= url_for %>" method="get" class="items-center flex max-md:focus-within:flex-1 <%= 'max-md:flex-1' if params[:q].present? %>">
+  <form action="<%= url_for %>" method="get" class="vg-search items-center flex max-md:focus-within:flex-1 <%= 'max-md:flex-1' if params[:q].present? %>">
     <% Submissions::Filter::ALLOWED_PARAMS.each do |key| %>
       <% if params[key].present? %>
         <input name="<%= key %>" value="<%= params[key] %>" class="hidden">
@@ -15,9 +15,9 @@
         </a>
       </div>
     <% end %>
-    <search-input class="group flex items-center max-md:focus-within:flex-1 <%= 'max-md:flex-1' if params[:q].present? %>">
-      <input id="search" name="q" value="<%= params[:q] %>" enterkeyhint="search" class="input text-lg pr-10 -mr-12 w-0 md:w-60 max-md:group-focus-within:w-full <%= 'pl-8 input-outlined w-full' if params[:q].present? %>" placeholder="<%= local_assigns[:placeholder] %>">
-      <button type="submit" title="<%= t('search') %>" class="btn btn-ghost btn-circle">
+    <search-input class="vg-search__field group flex items-center max-md:focus-within:flex-1 <%= 'max-md:flex-1' if params[:q].present? %>">
+      <input id="search" name="q" value="<%= params[:q] %>" enterkeyhint="search" class="vg-search__input input text-lg pr-10 -mr-12 w-0 md:w-60 max-md:group-focus-within:w-full <%= 'pl-8 input-outlined w-full' if params[:q].present? %>" aria-label="<%= t('search') %>" placeholder="<%= local_assigns[:placeholder] || t('search') %>">
+      <button type="submit" title="<%= t('search') %>" class="vg-search__submit btn btn-ghost btn-circle">
         <span class="enabled">
           <%= svg_icon('search', class: 'w-6 h-6 stroke-2') %>
         </span>

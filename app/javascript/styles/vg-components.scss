@@ -146,6 +146,22 @@
   font-weight: var(--vg-font-weight-medium);
 }
 
+// Preserve the existing shapes of icon and joined controls.
+.vg-ui .btn-circle,
+.vg-ui.btn-circle {
+  border-radius: var(--vg-radius-pill);
+}
+
+.vg-ui .join > .join-item:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.vg-ui .join > .join-item:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
 .vg-ui .btn:not(.btn-primary, .btn-secondary, .btn-neutral, .btn-accent, .btn-error, .btn-success, .btn-warning, .btn-info, .base-button, .white-button, .btn-outline, .btn-ghost, .btn-link) {
   background-color: var(--vg-surface);
   border-color: var(--vg-control-border);
@@ -262,6 +278,12 @@
   font-weight: var(--vg-font-weight-regular);
 }
 
+// Hidden tooltip boxes must not widen the page at tablet widths.
+.vg-ui .tooltip:not(:hover, :focus-within, .tooltip-open)::before,
+.vg-ui .tooltip:not(:hover, :focus-within, .tooltip-open)::after {
+  display: none;
+}
+
 .vg-ui .badge {
   border-radius: var(--vg-radius-control);
   min-height: 24px;
@@ -294,6 +316,7 @@
   background-color: var(--vg-surface-subtle);
   color: var(--vg-text-secondary);
   font-weight: var(--vg-font-weight-medium);
+  text-transform: none;
 }
 
 @media (hover: hover) {
@@ -379,16 +402,17 @@
 }
 
 .vg-ui :is(.vg-table, .table):not(.table-stack) :is(th, td) {
-  padding: var(--vg-space-3) var(--vg-space-4);
-  border-bottom: var(--vg-border-width) solid var(--vg-border);
+  padding: var(--vg-space-4);
+  border-bottom: var(--vg-border-width) solid var(--vg-divider);
   text-align: start;
   vertical-align: middle;
 }
 
 .vg-ui :is(.vg-table, .table):not(.table-stack) th {
-  background-color: var(--vg-surface-subtle);
+  background-color: var(--vg-color-ice-100);
   color: var(--vg-text-secondary);
   font-weight: var(--vg-font-weight-medium);
+  text-transform: none;
 }
 
 .vg-ui :is(.vg-table, .table):not(.table-stack) tbody tr:last-child td {
@@ -467,8 +491,7 @@
   box-shadow: var(--vg-shadow-dialog);
 }
 
-// Shared identity styles apply only to the new, unused VG partial. They do not
-// replace DocuSeal marks or attribution in any existing interface.
+// Shared Rails brand and public SVG wordmark; required attribution is separate.
 .vg-brand {
   display: inline-flex;
   align-items: center;
@@ -487,7 +510,7 @@
 .vg-brand__wordmark {
   display: block;
   min-width: 0;
-  width: 220px;
+  width: 240px;
   max-width: 100%;
   height: auto;
 }
@@ -498,6 +521,6 @@
   }
 
   .vg-brand__wordmark {
-    width: 176px;
+    width: 208px;
   }
 }

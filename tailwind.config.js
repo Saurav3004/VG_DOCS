@@ -41,10 +41,10 @@ const vgTheme = {
   'warning-content': vgColor('blue'),
   error: vgColor('maroon'),
   'error-content': vgColor('white'),
-  '--rounded-btn': '.25rem',
-  '--rounded-box': '.5rem',
+  '--rounded-btn': '.5rem',
+  '--rounded-box': '1rem',
   '--tab-border': '1px',
-  '--tab-radius': '.25rem'
+  '--tab-radius': '.5rem'
 }
 
 // DaisyUI 3 rounds HSL channels. Preserve exact palette RGB values by overriding

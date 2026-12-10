@@ -1,5 +1,5 @@
 <%# Existing routes and permissions only. Folder context comes from existing dashboard controllers. %>
-<aside id="vg-sidebar" class="vg-sidebar vg-ui vg-ui--dark" aria-labelledby="vg-navigation-title">
+<aside id="vg-sidebar" class="vg-sidebar vg-ui" aria-labelledby="vg-navigation-title">
   <div class="vg-sidebar__header">
     <a href="<%= root_path %>" class="vg-sidebar__brand" aria-label="Venture Global">
       <%= render 'shared/vg_brand' %>
@@ -7,6 +7,10 @@
     <button type="button" class="vg-sidebar__close" data-vg-nav-close aria-label="Close navigation">
       <%= svg_icon('x', class: 'w-5 h-5') %>
     </button>
+  </div>
+  <div class="vg-sidebar__context">
+    <p class="vg-sidebar__product"><%= t('documents') %></p>
+    <p class="vg-sidebar__account"><%= current_account.name %></p>
   </div>
   <nav class="vg-sidebar__navigation">
     <h2 id="vg-navigation-title" class="vg-sidebar__section">Navigation</h2>
