@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html data-theme="vg" lang="<%= I18n.locale %>">
   <head>
-    <%= render 'layouts/head_tags', vg_branding: true, vg_page_title: strip_tags(content_for(:html_title).presence || 'Documents').delete_suffix(' | DocuSeal') %>
+    <%= render 'layouts/head_tags', vg_branding: true, vg_page_title: strip_tags(content_for(:html_title).presence || 'Documents').delete_suffix(' | DocuSeal').delete_suffix(' | Venture Global') %>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <%= csrf_meta_tags %>
     <% if ENV['ROLLBAR_CLIENT_TOKEN'] %>

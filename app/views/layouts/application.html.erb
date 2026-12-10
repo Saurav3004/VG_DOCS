@@ -14,7 +14,7 @@
    else
      request.path.starts_with?('/settings') ? t('settings') : 'Venture Global'
    end %>
-<% vg_page_title = strip_tags(vg_page_title.to_s).delete_suffix(' | DocuSeal') %>
+<% vg_page_title = strip_tags(vg_page_title.to_s).delete_suffix(' | DocuSeal').delete_suffix(' | Venture Global') %>
 <html data-theme="vg" lang="<%= I18n.locale %>">
   <head>
     <%= render 'layouts/head_tags', vg_branding: vg_interface, vg_page_title: vg_page_title %>

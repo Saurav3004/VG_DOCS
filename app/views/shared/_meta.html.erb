@@ -1,14 +1,14 @@
 <% if Docuseal.demo? || (request.path != '/' && !devise_controller?) %>
   <meta name="robots" content="noindex">
 <% end %>
-<% title = local_assigns[:vg_branding] ? "#{local_assigns[:vg_page_title]} | Venture Global" : (content_for(:html_title) || (signed_in? ? 'DocuSeal' : 'DocuSeal | Open Source Document Signing')) %>
-<% description = content_for(:html_description) || 'Open source, self-hosted tool to streamline document filling and signing. Create custom PDF forms to complete and sign with an easy to use online tool.' %>
+<% title = local_assigns[:vg_branding] ? "#{local_assigns[:vg_page_title]} | Venture Global" : (content_for(:html_title) || 'Venture Global') %>
+<% description = content_for(:html_description) || 'Venture Global document management and electronic signing.' %>
 <meta name="description" content="<%= description %>">
 <meta property="og:title" content="<%= title %>">
 <meta property="og:description" content="<%= description %>">
 <meta property="og:type" content="website">
 <meta property="og:url" content="<%= root_url %>">
-<meta property="og:site_name" content="<%= local_assigns[:vg_branding] ? 'Venture Global' : 'DocuSeal' %>">
+<meta property="og:site_name" content="Venture Global">
 <% if content_for(:disable_image_preview) %>
   <meta property="og:image" content="">
   <meta name="twitter:image" content="">
@@ -19,8 +19,6 @@
   <meta name="twitter:image" content="<%= content_for(:preview_image_url).presence || "#{root_url}preview.png" %>">
 <% end %>
 <meta name="twitter:card" content="summary">
-<meta name="twitter:creator" content="@docusealco">
-<meta name="twitter:site" content="@docusealco">
 <meta name="twitter:title" content="<%= title %>">
 <meta name="twitter:description" content="<%= description %>">
 <% if local_assigns[:vg_branding] %>

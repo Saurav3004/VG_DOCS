@@ -1,6 +1,6 @@
 # Venture Global presentation redesign
 
-Implementation and verification report, 9 December 2026. The [initial audit](vg-ui-audit.md) records the architecture, original gaps and full screen inventory.
+Initial implementation and verification report, 9 December 2026, with branding consistency corrections on 10 December 2026. The [initial audit](vg-ui-audit.md) records the architecture, original gaps and full screen inventory. The [correction results](#branding-consistency-corrections--10-december-2026) below describe the current changes and limitations; earlier verification evidence remains historical.
 
 ## Delivery status
 
@@ -34,9 +34,9 @@ The shared VG presentation system now covers all three Rails layouts, management
 
 ## Preserved functionality and original content
 
-No controllers, routes, API contracts, models, migrations, permissions or backend business logic changed. All modified Vue script blocks are byte-identical to HEAD. Protected document/area/page/selection/drag/signature-validation/calculator components were explicitly checked unchanged. Existing form URLs/methods, hidden fields, Turbo frames/custom elements, modal actions, recipient IDs, inline field geometry and document rendering remain intact.
+No controllers, routes, API contracts, models, migrations, permissions or backend business logic changed. Editor Vue script blocks remain byte-identical to HEAD. The completion component only drops unused promotional icon imports and registrations; localized availability values and the bulk-email notice are presentation changes. Protected document/area/page/selection/drag/signature-validation/calculator components were explicitly checked unchanged. Existing form URLs/methods, hidden fields, Turbo frames/custom elements, modal actions, recipient IDs, inline field geometry and document rendering remain intact.
 
-Original DocuSeal licensing attribution, product identifiers, email attribution and links remain. Document content, captured signatures, customer assets, authentic flag illustrations and native OS navigation are retained. Existing paid-feature placeholders remain existing functionality; no fake features or records were added.
+Original DocuSeal licensing attribution, product identifiers and email attribution remain. Customer navigation and promotional links were subsequently corrected on 10 December 2026 as recorded below. Document content, captured signatures, customer assets, authentic flag illustrations and native OS navigation are retained. Paid-feature restrictions remain; their customer-facing sales presentation now uses neutral availability messages. No fake features or records were added.
 
 The supplied repository SVGs are explicitly temporary typographic placeholders. They are reused throughout the interface and are **not** represented as official VG artwork. The favicon/PWA bitmap derives from that same placeholder. No separate approved design PDF or logo artwork was available.
 
@@ -459,3 +459,119 @@ This list includes supplied Phase 1 assets retained in the working tree.
 - [public/branding/vg-monogram.svg](../public/branding/vg-monogram.svg)
 - [public/branding/vg-static.css](../public/branding/vg-static.css)
 - [public/branding/vg-wordmark.svg](../public/branding/vg-wordmark.svg)
+
+## Branding consistency corrections — 10 December 2026
+
+The reviewed customer-facing corrections are implemented in the working tree. Full acceptance remains pending successful authenticated browser verification. The existing Docker image and running application were not updated or deployed during this correction run.
+
+### Corrected presentation
+
+- Primary labels now use Venture Global in onboarding, the printable QR heading, landing copy, page titles/metadata, invitation email subject/body, password-recovery email signature and default email sender display name. The sender address and SMTP configuration are unchanged.
+- Profile and self-hosted settings navigation no longer contain Console shortcuts. Customer Plans/Upgrade, AI chat, GitHub-star, Discord, mobile-app and vendor-support promotions were removed. Local Settings, profile, verification, sign-out, Test Mode and their existing permission checks remain.
+- Reminder, personalization, SMS, SSO, bulk-send, embedding, formula/condition and locked editor-field promotions now use neutral availability presentation. Unavailable SMS actions and editor cards are disabled. Existing role options, account toggles and certificate actions remain disabled where previously restricted. Editor entitlement guards, form actions and SDK snippets are preserved.
+- 126 Rails translation values and 28 editor translation values were updated. Existing translation keys, interpolation parameter sets, aliases and English fallback behavior are unchanged across all 22 locale entries, including regional aliases. The seven fully translated editor dictionaries retain their existing keys.
+- Browser/Apple icons, the fallback SVG/logo assets and the 800×800 social preview were regenerated directly from the unchanged temporary VG monogram and wordmark. No official artwork, service, email address, social handle or legal destination was invented. Existing PWA branding and placeholder source assets remain unchanged.
+- Metadata no longer assigns the DocuSeal Twitter account to Venture Global. Page-title suffix normalization supports both the legacy suffix and the new VG suffix without duplicated product names.
+
+### Validation for this correction run
+
+| Check | Result | Evidence / limit |
+| --- | --- | --- |
+| Rails-aware ERB compilation | 425 templates passed, zero syntax errors | Current views copied into an isolated container temporary directory; two changed mailers also passed Ruby compilation |
+| Vue template compilation | All 5 changed components passed | Current SFC compiler; editor script blocks are unchanged |
+| JavaScript syntax and ESLint | Passed for changed frontend files; service-worker syntax passed | Non-fixing ESLint invocation; the completion component's unused promotional icons were removed |
+| SCSS compilation | Both application and form bundles passed | Existing styles and palette unchanged |
+| Production Webpack build | Passed, 16 warnings | `tmp/vg-branding-webpack.log`; Sass import deprecations and bundle-size warnings; uses the pre-existing dependency installation |
+| Translation preservation | Passed | `tmp/vg-branding-source-results.json`; original/current keys and interpolation sets compared, provider/legal/attribution values preserved |
+| Restriction preservation | Passed within test coverage | Actual unavailable formula/condition handlers displayed neutral alerts without saving/emitting; editor conditions and disabled role/account/certificate controls checked |
+| Read-only Rails requests | 7/7 passed | Sign-in, recovery, templates, settings, account, users and e-signature; existing user in a non-persistent Warden test context; database writes prohibited |
+| Desktop/mobile rendered-page inspection | 14/14 passed | 1440×1000 and 390×844; current production assets; no horizontal overflow or JavaScript page errors; attribution visible and vendor shortcuts absent |
+| Preserved files/contracts | Passed | Controllers, models, routes, database files, library logic, configuration, licensing/authentication/API code and original attribution files unchanged |
+| Whitespace | `git diff --check` passed | Current working-tree diff |
+
+Rendered requests are in `tmp/vg-branding-rendered`. Screenshots and structured browser results are in `tmp/vg-branding-browser`. The browser inspected isolated rendered responses using the current build; it did not establish an application login session. No real document was signed, email sent, account/settings update submitted or data record created. No running application source, deployment configuration or container image was replaced.
+
+### Remaining visible DocuSeal references and their purpose
+
+| Remaining reference | Location / surface | Reason retained |
+| --- | --- | --- |
+| Powered by DocuSeal and original product link | `shared/_powered_by`, `shared/_attribution`; management/authentication/public/signing footers | `LICENSE_ADDITIONAL_TERMS` requires original attribution in interactive interfaces |
+| Signing completion and printable QR footer attribution | `submission_form/completed.vue`; `templates_share_link_qr/_branding` | Original attribution retained independently of primary VG branding |
+| Sent using DocuSeal email attribution | `shared/_email_attribution` and mailer layout | Required/original attribution retained; invitation/reset primary display uses VG |
+| `info@docuseal.com` default sender address | `app/mailers/application_mailer.rb` | Only the display name changed; no approved replacement address and no SMTP/routing changes permitted; configured delivery interception remains intact |
+| DocuSeal Trusted Signature and provider tooltip | `esign_settings/_default_signature_row`; localized provider descriptions | Actual certificate-provider identity must remain accurate; unavailable default action remains disabled |
+| DocuSeal Self-Host Autogenerated certificate name | `EsignSettingsController::DEFAULT_CERT_NAME`, certificate details | Existing certificate identification; controller/certificate behavior preserved |
+| Authenticator issuer DocuSeal | MFA setup / authenticator apps | Authentication metadata explicitly preserved |
+| PDF Creator, Signed with DocuSeal.com, audit PDF logo/name/link and DocuSeal stamp | Existing signing/audit/document generators and `lib/pdf_icons` | Signing/document metadata, contents and behavior explicitly preserved |
+| `X-Docuseal-Signature`, `@docuseal/*`, `DocusealForm`, `docuseal-form` and MCP `docuseal` configuration/server identity | HMAC settings, embed snippets, MCP settings/client protocol | Working webhook, SDK and protocol identifiers; branding changes would break contracts |
+| Electronic-signature disclosure destination | `submission_form/signature_step.vue` | Existing legal/signing reference; no approved replacement content or URL; component unchanged |
+| Upstream source repository | Landing page Open Source section | Technical/source attribution rather than a GitHub-star or customer-support promotion |
+| Upstream API reference | API settings Full API Reference link | Functional technical documentation retained; no approved replacement reference |
+| Multitenant API/embedding integration links | Conditional settings links | Existing functional integration destinations retained under their original permission checks; not shown in self-hosted customer navigation |
+| Controller-generated Upgrade to Pro embedded placeholder and vendor console link | `EmbedScriptsController::DUMMY_SCRIPT`, `/js/...` embedded components | **Known remaining presentation limitation:** the placeholder is generated entirely inside a controller, which this request expressly prohibits modifying |
+| Pro Edition/pricing error message | `ErrorsController::ENTERPRISE_FEATURE_MESSAGE` | Existing API response contract expressly preserved |
+
+Unused vendor licensing/billing, release, attribution and provider vocabulary remains in the translation catalog where no current local customer UI call site exists. Upstream documentation, license/copyright notices, editor identifiers/storage keys, webpack namespaces and other internal technical references remain. The unused original inline `shared/_logo` is no longer called by `shared/_title`; active browser/logo assets now use the VG placeholder.
+
+### Remaining limitations
+
+Successful password login and authenticated live-browser acceptance are unverified. Multitenant licensing scenarios, native-app flows, real email delivery, settings saves and full editor/signing regressions were not exercised. The controller-generated embedded sales placeholder remains unchanged under the strict controller boundary. No new deployment was performed, so the existing running image retains its previous assets until a separately authorized build/deployment. A clean dependency installation from the locked Yarn tree was not attempted; the existing dependency tree was used.
+
+### Modified files in this correction run
+
+54 tracked files changed. Production bundles and verification artifacts are generated/ignored workspace files.
+
+- [app/javascript/elements/emails_textarea.js](../app/javascript/elements/emails_textarea.js)
+- [app/javascript/submission_form/completed.vue](../app/javascript/submission_form/completed.vue)
+- [app/javascript/template_builder/conditions_modal.vue](../app/javascript/template_builder/conditions_modal.vue)
+- [app/javascript/template_builder/fields.vue](../app/javascript/template_builder/fields.vue)
+- [app/javascript/template_builder/formula_modal.vue](../app/javascript/template_builder/formula_modal.vue)
+- [app/javascript/template_builder/i18n.js](../app/javascript/template_builder/i18n.js)
+- [app/javascript/template_builder/payment_settings.vue](../app/javascript/template_builder/payment_settings.vue)
+- [app/mailers/application_mailer.rb](../app/mailers/application_mailer.rb)
+- [app/mailers/user_mailer.rb](../app/mailers/user_mailer.rb)
+- [app/views/accounts/show.html.erb](../app/views/accounts/show.html.erb)
+- [app/views/devise/mailer/reset_password_instructions.html.erb](../app/views/devise/mailer/reset_password_instructions.html.erb)
+- [app/views/esign_settings/_default_signature_row.html.erb](../app/views/esign_settings/_default_signature_row.html.erb)
+- [app/views/layouts/_head_tags.html.erb](../app/views/layouts/_head_tags.html.erb)
+- [app/views/layouts/application.html.erb](../app/views/layouts/application.html.erb)
+- [app/views/layouts/form.html.erb](../app/views/layouts/form.html.erb)
+- [app/views/layouts/plain.html.erb](../app/views/layouts/plain.html.erb)
+- [app/views/notifications_settings/_reminder_placeholder.html.erb](../app/views/notifications_settings/_reminder_placeholder.html.erb)
+- [app/views/pages/landing.html.erb](../app/views/pages/landing.html.erb)
+- [app/views/personalization_settings/_logo_placeholder.html.erb](../app/views/personalization_settings/_logo_placeholder.html.erb)
+- [app/views/shared/_github.html.erb](../app/views/shared/_github.html.erb)
+- [app/views/shared/_github_button.html.erb](../app/views/shared/_github_button.html.erb)
+- [app/views/shared/_html_title.html.erb](../app/views/shared/_html_title.html.erb)
+- [app/views/shared/_meta.html.erb](../app/views/shared/_meta.html.erb)
+- [app/views/shared/_mobile_app_alert.html.erb](../app/views/shared/_mobile_app_alert.html.erb)
+- [app/views/shared/_navbar.html.erb](../app/views/shared/_navbar.html.erb)
+- [app/views/shared/_navbar_buttons.html.erb](../app/views/shared/_navbar_buttons.html.erb)
+- [app/views/shared/_profile_menu.html.erb](../app/views/shared/_profile_menu.html.erb)
+- [app/views/shared/_settings_nav.html.erb](../app/views/shared/_settings_nav.html.erb)
+- [app/views/shared/_title.html.erb](../app/views/shared/_title.html.erb)
+- [app/views/shared/_vg_sidebar.html.erb](../app/views/shared/_vg_sidebar.html.erb)
+- [app/views/shared/_vg_topbar.html.erb](../app/views/shared/_vg_topbar.html.erb)
+- [app/views/sms_settings/_placeholder.html.erb](../app/views/sms_settings/_placeholder.html.erb)
+- [app/views/sso_settings/_placeholder.html.erb](../app/views/sso_settings/_placeholder.html.erb)
+- [app/views/submissions/_bulk_send_placeholder.html.erb](../app/views/submissions/_bulk_send_placeholder.html.erb)
+- [app/views/submissions/_email_form.html.erb](../app/views/submissions/_email_form.html.erb)
+- [app/views/submissions/_send_sms_button.html.erb](../app/views/submissions/_send_sms_button.html.erb)
+- [app/views/templates/_embedding.html.erb](../app/views/templates/_embedding.html.erb)
+- [app/views/templates_code_modal/_placeholder.html.erb](../app/views/templates_code_modal/_placeholder.html.erb)
+- [app/views/templates_share_link_qr/_logo.html.erb](../app/views/templates_share_link_qr/_logo.html.erb)
+- [app/views/user_mailer/invitation_email.html.erb](../app/views/user_mailer/invitation_email.html.erb)
+- [app/views/users/_role_select.html.erb](../app/views/users/_role_select.html.erb)
+- [config/locales/i18n.yml](../config/locales/i18n.yml)
+- [docs/vg-ui-report.md](../docs/vg-ui-report.md)
+- [public/apple-icon-180x180.png](../public/apple-icon-180x180.png)
+- [public/apple-touch-icon-precomposed.png](../public/apple-touch-icon-precomposed.png)
+- [public/apple-touch-icon.png](../public/apple-touch-icon.png)
+- [public/favicon-16x16.png](../public/favicon-16x16.png)
+- [public/favicon-32x32.png](../public/favicon-32x32.png)
+- [public/favicon-96x96.png](../public/favicon-96x96.png)
+- [public/favicon.ico](../public/favicon.ico)
+- [public/favicon.svg](../public/favicon.svg)
+- [public/logo.svg](../public/logo.svg)
+- [public/preview.png](../public/preview.png)
+- [public/service-worker.js](../public/service-worker.js)

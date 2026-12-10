@@ -64,14 +64,7 @@
   </nav>
   <% if Docuseal.multitenant? || cannot?(:manage, :tenants) %>
     <div class="vg-sidebar__support">
-      <a href="mailto:<%= Docuseal::SUPPORT_EMAIL %>" class="vg-nav-link">
-        <%= svg_icon('mail', class: 'w-5 h-5') %>
-        <span><%= Docuseal::SUPPORT_EMAIL %></span>
-      </a>
-      <div class="vg-sidebar__support-links">
-        <a href="<%= Docuseal::GITHUB_URL %>" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="<%= Docuseal::DISCORD_URL %>" target="_blank" rel="noopener noreferrer"><%= t('discord_community') %></a>
-      </div>
+      <p><%= t('app_tour.support_description') %></p>
     </div>
   <% end %>
 </aside>

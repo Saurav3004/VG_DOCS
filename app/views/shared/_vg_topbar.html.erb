@@ -12,10 +12,7 @@
     <% if current_account.testing? %>
       <span class="vg-topbar__test-mode <%= 'vg-topbar__test-mode--mobile' if current_user != true_user %>"><%= t('test_mode') %></span>
     <% end %>
-    <% if Docuseal.demo? %>
-      <a href="https://docuseal.com/sign_up" class="btn btn-neutral btn-sm btn-outline"><%= t('sign_up') %></a>
-      <span class="vg-topbar__extra"><%= render 'shared/github_button' %></span>
-    <% else %>
+    <% unless Docuseal.demo? %>
       <div class="vg-topbar__existing-actions">
         <%= render 'shared/navbar_buttons' %>
         <%= link_to t('settings'), settings_profile_index_path, class: 'vg-topbar__settings', id: 'account_settings_button' %>
