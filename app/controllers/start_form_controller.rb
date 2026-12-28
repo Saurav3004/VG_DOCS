@@ -131,7 +131,9 @@ class StartFormController < ApplicationController
 
     return redirect_to start_form_path(@template.slug) if is_archived
 
-    return if @template.shared_link? || (current_user && current_ability.can?(:read, @template))
+    return if @template.shared_link?
+    return if current_user && current_ability.can?(:read, @template) &&
+              current_ability.can?(:create, Submission.new(template: @template, account: @template.account))
 
     Rollbar.warning("Not shared template: #{@template.id}") if defined?(Rollbar)
 

@@ -92,4 +92,46 @@ RSpec.describe 'Email Settings' do
       expect(encrypted_config.value['from_email']).to eq('user@gmail.com')
     end
   end
+
+  context 'when removing SMTP settings' do
+    let!(:encrypted_config) do
+      create(:encrypted_config, account:, key: EncryptedConfig::EMAIL_SMTP_KEY, value: {
+               host: 'smtp.gmail.com',
+               port: '465',
+               username: 'user@gmail.com',
+               password: 'password',
+               from_email: 'user@gmail.com'
+             })
+    end
+    let!(:storage_config) do
+      create(:encrypted_config, account:, key: EncryptedConfig::FILES_STORAGE_KEY, value: { service: 'disk' })
+    end
+    let(:other_account) { create(:account) }
+    let!(:other_account_smtp_config) do
+      create(:encrypted_config, account: other_account, key: EncryptedConfig::EMAIL_SMTP_KEY, value: {
+               host: 'smtp.other.example.com',
+               port: '587',
+               from_email: 'other@example.com'
+             })
+    end
+
+    before do
+      visit settings_email_index_path
+    end
+
+    it 'removes only the current account SMTP settings' do
+      expect(page).to have_button('Reset default')
+
+      expect do
+        accept_confirm('Are you sure?') do
+          click_button 'Reset default'
+        end
+      end.to change(EncryptedConfig, :count).by(-1)
+
+      expect(page).to have_content('SMTP settings have been reset.')
+      expect(EncryptedConfig.exists?(encrypted_config.id)).to be(false)
+      expect(EncryptedConfig.exists?(storage_config.id)).to be(true)
+      expect(EncryptedConfig.exists?(other_account_smtp_config.id)).to be(true)
+    end
+  end
 end

@@ -34,6 +34,8 @@ module Mcp
     def call
       account = current_user.account
 
+      authorize!(:create, Template.new(account:, author: current_user))
+
       @template = Template.new(
         account:,
         author: current_user,
@@ -43,8 +45,6 @@ module Mcp
         fields: [],
         schema: []
       )
-
-      authorize!(:create, @template)
 
       Templates.maybe_assign_access(@template)
 

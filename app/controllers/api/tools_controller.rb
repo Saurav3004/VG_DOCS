@@ -2,7 +2,9 @@
 
 module Api
   class ToolsController < ApiBaseController
-    skip_authorization_check
+    before_action do
+      authorize!(:use, :document_tools)
+    end
 
     def merge
       files = params[:files] || []

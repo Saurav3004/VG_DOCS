@@ -55,9 +55,11 @@
       <%= svg_icon('adjustments', class: 'w-5 h-5') %>
       <span><%= t('settings') %></span>
     <% end %>
-    <%= link_to settings_account_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == settings_account_path) } do %>
-      <%= svg_icon('building', class: 'w-5 h-5') %>
-      <span><%= t('account') %></span>
+    <% if can?(:manage, current_account) %>
+      <%= link_to settings_account_path, class: 'vg-nav-link', aria: { current: ('page' if request.path == settings_account_path) } do %>
+        <%= svg_icon('building', class: 'w-5 h-5') %>
+        <span><%= t('account') %></span>
+      <% end %>
     <% end %>
     <% if can?(:read, User) %>
       <%= link_to settings_users_path, class: 'vg-nav-link', aria: { current: ('page' if request.path.starts_with?(settings_users_path)) } do %>

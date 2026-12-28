@@ -37,10 +37,13 @@ RSpec.describe 'Team Settings' do
       click_link 'New User'
 
       within '#modal' do
+        expect(page).to have_select('Role', selected: 'Viewer')
+
         fill_in 'First name', with: 'Joseph'
         fill_in 'Last name', with: 'Smith'
         fill_in 'Email', with: 'joseph.smith@example.com'
         fill_in 'Password', with: 'password'
+        select 'Editor', from: 'Role'
 
         expect do
           click_button 'Submit'
@@ -52,6 +55,7 @@ RSpec.describe 'Team Settings' do
         expect(user.last_name).to eq('Smith')
         expect(user.email).to eq('joseph.smith@example.com')
         expect(user.account).to eq(account)
+        expect(user.role).to eq('editor')
       end
     end
 

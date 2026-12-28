@@ -88,9 +88,11 @@
           <a href="<%= new_template_submission_path(template) %>" data-turbo-frame="modal" data-native-modal="<%= 'medium' if template.submitters.size < 3 %>"></a>
         </native-action>
       <% end %>
-      <native-action data-section="send" data-icon="writing" data-label="<%= t('sign_yourself') %>">
-        <a href="<%= new_template_submission_path(template, selfsign: true) %>" data-turbo-frame="modal" data-native-modal="<%= 'medium' if template.submitters.size < 3 %>"></a>
-      </native-action>
+      <% if can?(:create, Submission) %>
+        <native-action data-section="send" data-icon="writing" data-label="<%= t('sign_yourself') %>">
+          <a href="<%= new_template_submission_path(template, selfsign: true) %>" data-turbo-frame="modal" data-native-modal="<%= 'medium' if template.submitters.size < 3 %>"></a>
+        </native-action>
+      <% end %>
     <% end %>
     <% if !template.archived_at? && can?(:update, template) %>
       <native-action data-placement="bar" data-icon="pencil" data-label="<%= t('edit') %>">

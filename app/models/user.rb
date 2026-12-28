@@ -47,9 +47,14 @@
 #  fk_rails_...  (account_id => accounts.id)
 #
 class User < ApplicationRecord
-  ROLES = [
-    ADMIN_ROLE = 'admin'
-  ].freeze
+  ADMIN_ROLE = 'admin'
+  EDITOR_ROLE = 'editor'
+  VIEWER_ROLE = 'viewer'
+
+  ROLES = [ADMIN_ROLE, EDITOR_ROLE, VIEWER_ROLE].freeze
+  ASSIGNABLE_ROLES = ROLES
+  INTERNAL_ROLES = %w[integration].freeze
+  VALID_ROLES = (ROLES + INTERNAL_ROLES).freeze
 
   EMAIL_REGEXP = /[^@;,<>\s]+@[^@;,<>\s]+/
 
@@ -81,6 +86,19 @@ class User < ApplicationRecord
   scope :admins, -> { where(role: ADMIN_ROLE) }
 
   validates :email, format: { with: VALIDATE_EMAIL_REGEXP }
+  validates :role, inclusion: { in: VALID_ROLES }, if: :role_changed?
+
+  def admin?
+    role == ADMIN_ROLE
+  end
+
+  def editor?
+    role == EDITOR_ROLE
+  end
+
+  def viewer?
+    role == VIEWER_ROLE
+  end
 
   def access_token
     super || build_access_token.tap(&:save!)
@@ -97,7 +115,7 @@ class User < ApplicationRecord
   def sidekiq?
     return true if Rails.env.development?
 
-    role == 'admin'
+    admin?
   end
 
   def self.sign_in_after_reset_password

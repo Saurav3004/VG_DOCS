@@ -59,7 +59,7 @@
         <%= f.button button_title(title: t('save'), disabled_with: t('saving')), class: 'base-button' %>
       </div>
     <% end %>
-    <% if Docuseal.multitenant? && @encrypted_config.persisted? %>
+    <% if @encrypted_config.persisted? && can?(:destroy, @encrypted_config) %>
       <div class="flex justify-center pt-2">
         <%= button_to t('reset_default'), settings_email_path(@encrypted_config), method: :delete, class: 'link', data: { turbo_confirm: t('are_you_sure_') } %>
       </div>

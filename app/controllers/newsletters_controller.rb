@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 class NewslettersController < ApplicationController
-  skip_authorization_check
+  before_action do
+    authorize!(:manage, :profile)
+  end
 
   def show; end
 

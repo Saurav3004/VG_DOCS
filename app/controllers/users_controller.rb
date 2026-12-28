@@ -32,7 +32,7 @@ class UsersController < ApplicationController
   end
 
   def new
-    @user = current_account.users.new
+    @user = current_account.users.new(role: User::VIEWER_ROLE)
 
     authorize!(:create, @user)
 
@@ -44,6 +44,12 @@ class UsersController < ApplicationController
   end
 
   def create
+    unless role_valid?(@user.role)
+      @user.errors.add(:role, :invalid)
+
+      return render turbo_stream: turbo_stream.replace(:modal, template: 'users/new'), status: :unprocessable_content
+    end
+
     existing_user = User.accessible_by(current_ability).find_by(email: @user.email)
 
     if existing_user
@@ -60,7 +66,6 @@ class UsersController < ApplicationController
     end
 
     @user.password = SecureRandom.hex if @user.password.blank?
-    @user.role = User::ADMIN_ROLE unless role_valid?(@user.role)
 
     if @user.save
       UserMailer.invitation_email(@user).deliver_later!
@@ -74,7 +79,14 @@ class UsersController < ApplicationController
   def update
     return redirect_to settings_users_path, notice: I18n.t('unable_to_update_user') if Docuseal.demo?
 
+    if role_update_invalid?
+      @user.errors.add(:role, :invalid)
+
+      return render turbo_stream: turbo_stream.replace(:modal, template: 'users/edit'), status: :unprocessable_content
+    end
+
     attrs = user_params.compact_blank
+    attrs[:role] = user_params[:role] if user_params.key?(:role)
     attrs = attrs.merge(user_params.slice(:archived_at)) if current_ability.can?(:create, @user)
     attrs = attrs.slice(:archived_at) if @user.role == 'integration'
 
@@ -115,20 +127,31 @@ class UsersController < ApplicationController
   private
 
   def role_valid?(role)
-    User::ROLES.include?(role)
+    User::ASSIGNABLE_ROLES.include?(role)
+  end
+
+  def role_param_submitted?
+    params[:user].respond_to?(:key?) && params[:user].key?(:role)
+  end
+
+  def submitted_role
+    params[:user][:role] if params[:user].respond_to?(:key?)
+  end
+
+  def role_update_invalid?
+    current_user != @user && role_param_submitted? && !role_valid?(submitted_role)
   end
 
   def build_user
     @user = current_account.users.new(user_params)
+    @user.role = submitted_role
   end
 
   def user_params
-    if params.key?(:user)
-      permitted_params = %i[email first_name last_name password archived_at otp_required_for_login]
+    if params[:user].respond_to?(:permit)
+      permitted_params = %i[email first_name last_name password archived_at otp_required_for_login role]
 
-      permitted_params << :role if role_valid?(params.dig(:user, :role))
-
-      params.require(:user).permit(permitted_params)
+      params[:user].permit(permitted_params)
     else
       {}
     end

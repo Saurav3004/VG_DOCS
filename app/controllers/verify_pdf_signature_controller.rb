@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 class VerifyPdfSignatureController < ApplicationController
-  skip_authorization_check
+  before_action do
+    authorize!(:use, :document_tools)
+  end
 
   def create
     trusted_certs = Accounts.load_trusted_certs(current_account)

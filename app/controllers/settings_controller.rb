@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 class SettingsController < ApplicationController
-  skip_authorization_check
+  before_action do
+    authorize!(:read, :profile)
+  end
 
   def index; end
 end

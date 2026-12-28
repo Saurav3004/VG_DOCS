@@ -11,6 +11,31 @@ class McpController < ActionController::Metal
 
   TOOLS = TOOL_CONTROLLERS.map { |_, controller| controller::SCHEMA }.freeze
 
+  class << self
+    def tools_for(ability)
+      TOOL_CONTROLLERS.filter_map do |name, controller|
+        controller::SCHEMA if tool_allowed?(name, ability)
+      end
+    end
+
+    private
+
+    def tool_allowed?(name, ability)
+      case name
+      when 'search_templates', 'load_template'
+        ability.can?(:read, Template)
+      when 'search_documents'
+        ability.can?(:read, Submission)
+      when 'create_template'
+        ability.can?(:create, Template)
+      when 'send_documents'
+        ability.can?(:read, Template) && ability.can?(:create, Submission)
+      else
+        false
+      end
+    end
+  end
+
   def call
     return Mcp::ProtocolController.dispatch(:ok, request, response) if request.raw_post.blank?
 

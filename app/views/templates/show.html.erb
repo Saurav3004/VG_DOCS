@@ -113,18 +113,20 @@
                   <% end %>
                 </open-modal-mobile>
               <% end %>
-              <% if Templates.filter_undefined_submitters(@template.submitters).size == 1 && @template.variables_schema.blank? %>
-                <%= button_to start_form_self_path(@template), method: :put, class: 'white-button w-full', form: { style: 'display: inline', target: turbo_native_app? ? nil : '_blank', data: { turbo: turbo_native_app? ? nil : false } } do %>
-                  <%= svg_icon('writing', class: 'w-6 h-6') %>
-                  <span class="mr-1"><%= t('sign_it_yourself') %></span>
-                <% end %>
-              <% else %>
-                <open-modal-mobile class="flex flex-col mt-6">
-                  <%= link_to new_template_submission_path(@template, selfsign: true), id: 'sign_yourself_button', class: 'white-button', data: { turbo_frame: 'modal', native_title: t('add_recipients'), native_modal: ('medium' if @template.submitters.size < 3) } do %>
+              <% if can?(:create, Submission) %>
+                <% if Templates.filter_undefined_submitters(@template.submitters).size == 1 && @template.variables_schema.blank? %>
+                  <%= button_to start_form_self_path(@template), method: :put, class: 'white-button w-full', form: { style: 'display: inline', target: turbo_native_app? ? nil : '_blank', data: { turbo: turbo_native_app? ? nil : false } } do %>
                     <%= svg_icon('writing', class: 'w-6 h-6') %>
                     <span class="mr-1"><%= t('sign_it_yourself') %></span>
                   <% end %>
-                </open-modal-mobile>
+                <% else %>
+                  <open-modal-mobile class="flex flex-col mt-6">
+                    <%= link_to new_template_submission_path(@template, selfsign: true), id: 'sign_yourself_button', class: 'white-button', data: { turbo_frame: 'modal', native_title: t('add_recipients'), native_modal: ('medium' if @template.submitters.size < 3) } do %>
+                      <%= svg_icon('writing', class: 'w-6 h-6') %>
+                      <span class="mr-1"><%= t('sign_it_yourself') %></span>
+                    <% end %>
+                  </open-modal-mobile>
+                <% end %>
               <% end %>
             </div>
           </div>
@@ -149,4 +151,4 @@
     <%= view_archived_html %>
   </div>
 <% end %>
-<%= render 'shared/app_tour', type: 'template', next_page_path: settings_account_path(params.permit(:tour)) %>
+<%= render 'shared/app_tour', type: 'template', next_page_path: (settings_account_path(params.permit(:tour)) if can?(:manage, current_account)) %>

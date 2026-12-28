@@ -2,7 +2,7 @@
 
 class MfaSetupController < ApplicationController
   before_action do
-    authorize!(:update, current_user)
+    authorize!(:update, :profile)
   end
 
   before_action :set_provision_url, only: %i[show new]

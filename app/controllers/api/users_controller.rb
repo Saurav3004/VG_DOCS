@@ -2,7 +2,9 @@
 
 module Api
   class UsersController < ApiBaseController
-    authorize_resource :current_user
+    before_action do
+      authorize!(:read, :profile)
+    end
 
     def show
       render json: current_user.as_json(only: %i[id first_name last_name email])

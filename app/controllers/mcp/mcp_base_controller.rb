@@ -9,7 +9,7 @@ module Mcp
     check_authorization
 
     before_action do
-      raise CanCan::AccessDenied unless can?(:manage, :mcp)
+      raise CanCan::AccessDenied unless can?(:use, :mcp)
     end
 
     rescue_from CanCan::AccessDenied do
@@ -75,7 +75,9 @@ module Mcp
 
       sha256 = Digest::SHA256.hexdigest(token)
 
-      User.joins(:mcp_tokens).active.find_by(mcp_tokens: { sha256:, archived_at: nil })
+      User.joins(:mcp_tokens).joins(:account).active
+          .where(accounts: { archived_at: nil })
+          .find_by(mcp_tokens: { sha256:, archived_at: nil })
     end
   end
 end

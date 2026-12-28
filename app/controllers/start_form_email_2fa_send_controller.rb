@@ -45,7 +45,11 @@ class StartFormEmail2faSendController < ApplicationController
 
     return redirect_to start_form_path(@template.slug) if is_archived
 
-    return if (@template.shared_link? || (current_user && current_ability.can?(:read, @template))) &&
+    return if @template.shared_link? &&
+              (@template.preferences['shared_link_2fa'] == true || submitter_exists?(@template, params))
+
+    return if current_user && current_ability.can?(:read, @template) &&
+              current_ability.can?(:create, Submission.new(template: @template, account: @template.account)) &&
               (@template.preferences['shared_link_2fa'] == true || submitter_exists?(@template, params))
 
     Rollbar.warning("Not 2FA shared template: #{@template.id}") if defined?(Rollbar)

@@ -32,7 +32,7 @@ module Mcp
     end
 
     def tools_list
-      render_result(tools: McpController::TOOLS)
+      render_result(tools: McpController.tools_for(current_ability))
     end
 
     def method_not_found

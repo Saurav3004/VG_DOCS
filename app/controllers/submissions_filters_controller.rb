@@ -9,7 +9,9 @@ class SubmissionsFiltersController < ApplicationController
     created_at
   ].freeze
 
-  skip_authorization_check
+  before_action do
+    authorize!(:read, Submission)
+  end
 
   def show
     return head :not_found unless ALLOWED_NAMES.include?(params[:name])

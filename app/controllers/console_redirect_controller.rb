@@ -13,6 +13,8 @@ class ConsoleRedirectController < ApplicationController
 
     return redirect_to(new_user_session_path({ redir: params[:redir] }.compact)) if true_user.blank?
 
+    authorize!(:manage, current_account)
+
     auth = JsonWebToken.encode(uuid: true_user.uuid,
                                scope: :console,
                                exp: 1.minute.from_now.to_i)
