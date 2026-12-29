@@ -5,7 +5,7 @@
 :root { --vg-primary: #2B3240; --vg-brand-accent: #EF3415; --vg-background: #F4F5F6; --vg-surface: #FFFFFF; --vg-border: #D4D6D9; --vg-text-secondary: #555B67; --vg-control-border: #80848D; --vg-radius-control: 8px; --vg-radius-card: 16px; --vg-shadow-small: 0 1px 3px rgb(43 50 64 / 0.08); }
 .error-page { margin: 0; padding: 24px; color: var(--vg-primary); background: var(--vg-background); text-align: center; font-family: Inter, system-ui, sans-serif; }
 .error-page .dialog { max-width: 560px; margin: 10vh auto; padding: 32px; border: 1px solid var(--vg-border); border-radius: var(--vg-radius-card); background: var(--vg-surface); box-shadow: var(--vg-shadow-small); }
-.error-page .brand { display: block; width: 240px; max-width: 100%; height: auto; margin: 0 auto 32px; }
+.error-page .brand { display: block; width: 320px; max-width: 100%; height: auto; margin: 0 auto 32px; }
 .error-page h1 { margin: 0 0 16px; font-size: clamp(64px, 15vw, 100px); font-weight: 400; line-height: 1.1; }
 .error-page h2 { margin: 0 0 24px; font-size: 24px; font-weight: 700; }
 .error-page p { color: var(--vg-text-secondary); line-height: 1.5; }

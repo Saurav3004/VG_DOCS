@@ -186,7 +186,7 @@ html[data-theme='vg'] { background-color: var(--vg-background); }
   gap: var(--vg-space-3);
 }
 .vg-editor-toolbar .template-name { font-size: var(--vg-font-size-lead); font-weight: var(--vg-font-weight-medium); }
-.vg-editor-toolbar .vg-editor-brand { display: block; width: 40px; height: 40px; }
+.vg-editor-toolbar .vg-editor-brand { display: block; width: 200px; max-width: 100%; height: auto; }
 .vg-editor-panel { background-color: var(--vg-surface); color: var(--vg-text-primary); }
 .vg-editor-panel .field-name { font-size: var(--vg-font-size-small); }
 .vg-editor-panel .draw-field-container { border: 1px solid var(--vg-border); border-radius: var(--vg-radius-card); background-color: var(--vg-color-ice-200); }
@@ -229,5 +229,6 @@ html[data-theme='vg'] { background-color: var(--vg-background); }
   // The editor calculates available height from its original toolbar height.
   // Keep that contract; compact controls retain their original mobile labels.
   .vg-signing-toolbar { gap: var(--vg-space-2); }
+  .vg-editor-toolbar .vg-editor-brand { width: 160px; }
 }
 @media (prefers-reduced-motion: reduce) { .vg-ui .btn { transition: none; } }

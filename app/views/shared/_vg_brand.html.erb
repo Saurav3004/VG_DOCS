@@ -1,10 +1,8 @@
-<%# Shared reference wordmark. Compact locations retain the existing VG icon.
-    Both Rails and Vue use the same public branding assets; attribution is separate.
-    Optional locals: compact: true (monogram only), class: additional wrapper classes. %>
-<span class="vg-brand <%= local_assigns[:class] %>" role="img" aria-label="Venture Global">
-  <% if local_assigns[:compact] %>
-    <%= image_tag '/branding/vg-monogram.svg', class: 'vg-brand__mark', alt: '', aria: { hidden: true }, width: 84, height: 72 %>
-  <% else %>
-    <%= image_tag '/branding/vg-wordmark.svg?v=2', class: 'vg-brand__wordmark', alt: '', aria: { hidden: true }, width: 300, height: 38 %>
-  <% end %>
+<%# Official Venture Global full-color horizontal logo for light surfaces.
+    Every Rails location uses this single shared implementation; compact locations
+    reduce the same artwork proportionally instead of substituting a monogram.
+    Optional locals: compact: true (constrained toolbar/upload layout),
+    class: additional wrapper classes. %>
+<span class="vg-brand<%= ' vg-brand--compact' if local_assigns[:compact] %> <%= local_assigns[:class] %>" role="img" aria-label="Venture Global">
+  <%= image_tag '/branding/Venture_Full-Color_On-Light-1.svg?v=3', class: 'vg-brand__wordmark', alt: '', aria: { hidden: true }, width: 449, height: 38 %>
 </span>

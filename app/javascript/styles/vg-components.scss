@@ -500,19 +500,18 @@
   color: var(--vg-text-primary);
 }
 
-.vg-brand__mark {
-  display: block;
-  flex-shrink: 0;
-  width: var(--vg-control-height);
-  height: var(--vg-control-height);
-}
-
 .vg-brand__wordmark {
   display: block;
   min-width: 0;
-  width: 240px;
+  width: 320px;
   max-width: 100%;
   height: auto;
+}
+
+// Constrained toolbars and upload screens keep the full horizontal logo,
+// reduced proportionally rather than substituting the old square monogram.
+.vg-brand--compact .vg-brand__wordmark {
+  width: 200px;
 }
 
 @media (max-width: 639px) {
@@ -522,5 +521,9 @@
 
   .vg-brand__wordmark {
     width: 208px;
+  }
+
+  .vg-brand--compact .vg-brand__wordmark {
+    width: 176px;
   }
 }
