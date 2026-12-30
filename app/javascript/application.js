@@ -430,6 +430,9 @@ safeRegisterElement('import-list', class extends HTMLElement {
     this.app = createApp(ImportList, {
       template: JSON.parse(this.dataset.template),
       multitenant: this.dataset.multitenant === 'true',
+      uploadUrl: this.dataset.uploadUrl,
+      maxRows: parseInt(this.dataset.maxRows || '1000'),
+      maxFileSize: parseInt(this.dataset.maxFileSize || '5242880'),
       authenticityToken: document.querySelector('meta[name="csrf-token"]')?.content,
       i18n: JSON.parse(this.dataset.i18n || '{}')
     })

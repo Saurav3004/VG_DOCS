@@ -242,19 +242,148 @@
           </div>
         </div>
       </div>
-      <div>
+      <div class="mt-5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="font-semibold">
+            {{ t('preview') }}
+          </div>
+          <div class="text-sm">
+            {{ t('valid_entries') }}: {{ validEntriesCount }}
+            <span
+              v-if="invalidEntriesCount"
+              class="text-error"
+            >
+              · {{ t('invalid_entries') }}: {{ invalidEntriesCount }}
+            </span>
+          </div>
+        </div>
+        <div
+          v-if="previewColumns.length"
+          class="overflow-x-auto border border-base-300 rounded-lg"
+        >
+          <table class="table table-sm w-full">
+            <thead>
+              <tr>
+                <th class="w-12">
+                  #
+                </th>
+                <th
+                  v-for="column in previewColumns"
+                  :key="column.uuid"
+                >
+                  {{ column.label }}
+                </th>
+                <th>
+                  {{ t('status') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="previewRow in previewRows"
+                :key="previewRow.number"
+                :class="{
+                  'bg-error/10': previewRow.validation.errors.length,
+                  'bg-warning/10': !previewRow.validation.errors.length && previewRow.validation.duplicateOf !== null
+                }"
+              >
+                <td>
+                  {{ previewRow.number }}
+                </td>
+                <td
+                  v-for="column in previewColumns"
+                  :key="column.uuid"
+                  class="max-w-[200px] truncate"
+                  :title="previewRow.values[column.uuid]"
+                >
+                  {{ previewRow.values[column.uuid] || '—' }}
+                </td>
+                <td class="text-xs">
+                  <span
+                    v-if="previewRow.validation.errors.length"
+                    class="text-error"
+                  >
+                    {{ previewRow.validation.errors.join(' ') }}
+                  </span>
+                  <span
+                    v-else-if="previewRow.validation.duplicateOf !== null"
+                    class="text-warning"
+                  >
+                    {{ t('duplicate_of_row', { row: previewRow.validation.duplicateOf + 2 }) }}
+                  </span>
+                  <span
+                    v-else
+                    class="text-success"
+                  >
+                    {{ t('valid') }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          v-else
+          class="text-sm text-gray-500"
+        >
+          {{ t('map_fields_to_preview') }}
+        </div>
+        <div
+          v-if="rows.length > previewLimit"
+          class="text-xs text-gray-500 mt-1"
+        >
+          {{ t('preview_limited', { count: previewLimit, total: rows.length }) }}
+        </div>
+        <div
+          v-if="invalidRowSummaries.length"
+          class="mt-2 text-xs text-error space-y-1 max-h-40 overflow-y-auto"
+        >
+          <div
+            v-for="summary in invalidRowSummaries"
+            :key="summary.number"
+          >
+            {{ t('row_error', { row: summary.number, errors: summary.errors.join(' ') }) }}
+          </div>
+        </div>
+        <div
+          v-if="duplicateEntriesCount"
+          class="text-xs mt-2 text-warning"
+        >
+          {{ t('duplicates_will_be_skipped', { count: duplicateEntriesCount }) }}
+        </div>
+        <div class="text-xs text-gray-500 mt-2">
+          {{ t('existing_submissions_will_be_skipped') }}
+        </div>
+        <div class="mt-3">
+          <button
+            type="button"
+            class="btn btn-primary w-full !normal-case font-medium"
+            :disabled="hasValidationErrors || !submissionsData.length"
+            @click="confirmReview"
+          >
+            {{ t('review_import', { count: validEntriesCount }) }}
+          </button>
+          <div
+            v-if="reviewConfirmed"
+            class="text-success text-sm text-center mt-2"
+          >
+            {{ t('review_confirmed') }}
+          </div>
+        </div>
+      </div>
+      <div v-if="reviewConfirmed">
         <input
           name="submissions_json"
           hidden
-          :value="multitenant ? JSON.stringify(submissionsData.slice(0, 1100)) : JSON.stringify(submissionsData)"
+          :value="JSON.stringify(submissionsData)"
         >
       </div>
       <div
         class="px-3 border-y py-2 border-base-300 text-center w-full text-sm font-semibold"
       >
-        {{ t('total_entries') }}: {{ submissionsData.length }}
-        <template v-if="multitenant && submissionsData.length >= 1000">
-          / 1000
+        {{ t('total_entries') }}: {{ rows.length }}
+        <template v-if="multitenant">
+          / {{ maxRows }}
         </template>
       </div>
     </div>
@@ -287,10 +416,13 @@
               <div
                 class="font-medium text-lg mb-1"
               >
-                {{ t('upload_csv_or_xlsx_spreadsheet') }}
+                {{ t('upload_csv_spreadsheet') }}
               </div>
               <div class="text-sm">
                 <span class="font-medium">{{ t('click_to_upload') }}</span> {{ t('or_drag_and_drop_files') }}
+              </div>
+              <div class="text-xs text-gray-500 mt-1">
+                {{ t('csv_file_requirements', { size: maxFileSize / 1024 / 1024, rows: maxRows }) }}
               </div>
             </div>
           </div>
@@ -303,7 +435,7 @@
               ref="input"
               type="file"
               name="file"
-              accept=".xlsx, .xls, .csv"
+              accept=".csv"
               @change="onSelectFile"
             >
           </form>
@@ -344,6 +476,21 @@ export default {
       required: false,
       default: false
     },
+    uploadUrl: {
+      type: String,
+      required: false,
+      default: '/upload_spreadsheet'
+    },
+    maxRows: {
+      type: Number,
+      required: false,
+      default: 1000
+    },
+    maxFileSize: {
+      type: Number,
+      required: false,
+      default: 5242880
+    },
     authenticityToken: {
       type: String,
       required: false,
@@ -360,58 +507,122 @@ export default {
       isLoading: false,
       spreadsheet: null,
       selectedSheetIndex: null,
-      mappings: []
+      mappings: [],
+      previewLimit: 100,
+      reviewConfirmed: false
     }
   },
   computed: {
     table () {
       return this.spreadsheet[this.selectedSheetIndex][1]
     },
+    submissionsByRow () {
+      return this.rows.map((row) => this.buildSubmission(row))
+    },
     submissionsData () {
-      const submissions = []
+      return this.submissionsByRow.filter((submission, index) => {
+        return submission && this.rowValidations[index].errors.length === 0
+      })
+    },
+    duplicateRowIndexes () {
+      const seen = new Map()
+      const duplicates = {}
 
-      this.rows.forEach((row) => {
-        const submittersIndex = {}
-        const variables = {}
+      this.submissionsByRow.forEach((submission, index) => {
+        if (!submission) return
 
-        this.mappings.forEach((mapping) => {
-          if (mapping.is_variable) {
-            if (mapping.column_index != null) {
-              this.assignVariable(variables, mapping.field_name.split('.'), row[mapping.column_index])
-            }
-          } else if (mapping.field_name && mapping.column_index != null) {
-            submittersIndex[mapping.submitter_uuid] ||= {
-              uuid: mapping.submitter_uuid,
-              role: this.submitters.find((s) => s.uuid === mapping.submitter_uuid).name,
-              fields: []
-            }
+        const key = this.submissionDuplicateKey(submission)
 
-            if (['name', 'email', 'phone', 'external_id'].includes(mapping.field_name.toLowerCase())) {
-              submittersIndex[mapping.submitter_uuid][mapping.field_name.toLowerCase()] = row[mapping.column_index]
-            }
-
-            const fieldType = this.fieldTypesIndex[mapping.submitter_uuid]?.[mapping.field_name]
-
-            if (fieldType && fieldType !== 'phone') {
-              submittersIndex[mapping.submitter_uuid].fields.push({
-                name: mapping.field_name, default_value: row[mapping.column_index], readonly: true
-              })
-            }
-          }
-        })
-
-        if (Object.keys(submittersIndex).length !== 0) {
-          const submission = { submitters: this.submitters.map((s) => submittersIndex[s.uuid]).filter(Boolean) }
-
-          if (Object.keys(variables).length !== 0) {
-            submission.variables = variables
-          }
-
-          submissions.push(submission)
+        if (seen.has(key)) {
+          duplicates[index] = seen.get(key)
+        } else {
+          seen.set(key, index)
         }
       })
 
-      return submissions
+      return duplicates
+    },
+    rowValidations () {
+      const emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
+
+      return this.rows.map((row, index) => {
+        const errors = []
+
+        this.submitters.forEach((submitter) => {
+          const emailMapping = this.mappings.find((mapping) => {
+            return mapping.submitter_uuid === submitter.uuid && mapping.field_name?.toLowerCase() === 'email'
+          })
+
+          const email = emailMapping?.column_index != null
+            ? this.cellValue(row, emailMapping.column_index)
+            : ''
+
+          if (!email) {
+            errors.push(this.t('email_required', { role: submitter.name }))
+          } else if (!emailPattern.test(email)) {
+            errors.push(this.t('invalid_email', { role: submitter.name }))
+          }
+        })
+
+        this.mappings.forEach((mapping) => {
+          if (mapping.is_variable || !mapping.field_name || mapping.column_index == null) return
+
+          const field = this.template.fields.find((templateField) => {
+            return templateField.submitter_uuid === mapping.submitter_uuid &&
+              templateField.name === mapping.field_name
+          })
+
+          if (field?.required && !this.fieldValuePresent(field, row[mapping.column_index])) {
+            errors.push(this.t('required_field', { field: mapping.field_name }))
+          }
+        })
+
+        const duplicateOf = this.duplicateRowIndexes[index]
+
+        return { errors, duplicateOf: duplicateOf === undefined ? null : duplicateOf }
+      })
+    },
+    previewColumns () {
+      return this.mappings
+        .filter((mapping) => mapping.field_name && mapping.column_index != null)
+        .map((mapping) => {
+          const submitter = this.submitters.find((item) => item.uuid === mapping.submitter_uuid)
+          const label = this.submitters.length > 1 && submitter
+            ? `${submitter.name}: ${mapping.field_name}`
+            : mapping.field_name
+
+          return { uuid: mapping.uuid, label, columnIndex: mapping.column_index }
+        })
+    },
+    previewRows () {
+      return this.rows.slice(0, this.previewLimit).map((row, index) => {
+        const values = {}
+
+        this.previewColumns.forEach((column) => {
+          values[column.uuid] = this.cellValue(row, column.columnIndex)
+        })
+
+        return { number: index + 2, values, validation: this.rowValidations[index] }
+      })
+    },
+    validEntriesCount () {
+      return this.rowValidations.filter((validation) => {
+        return validation.errors.length === 0 && validation.duplicateOf === null
+      }).length
+    },
+    invalidEntriesCount () {
+      return this.rowValidations.filter((validation) => validation.errors.length > 0).length
+    },
+    invalidRowSummaries () {
+      return this.rowValidations
+        .map((validation, index) => ({ number: index + 2, errors: validation.errors }))
+        .filter((summary) => summary.errors.length > 0)
+    },
+    duplicateEntriesCount () {
+      return this.rowValidations.filter((validation) => validation.duplicateOf !== null).length
+    },
+    hasValidationErrors () {
+      return this.rowValidations.some((validation) => validation.errors.length > 0)
     },
     csvBase64 () {
       const rows = []
@@ -435,7 +646,9 @@ export default {
       return window.btoa(window.unescape(window.encodeURIComponent(csv + '\n' + rows.map(() => '').join(',') + '\n')))
     },
     submitters () {
-      return this.template.submitters
+      return this.template.submitters.filter((submitter) => {
+        return !submitter.invite_by_uuid && !submitter.optional_invite_by_uuid && !submitter.invite_via_field_uuid
+      })
     },
     fieldTypesIndex () {
       return this.template.fields.reduce((acc, field) => {
@@ -472,24 +685,99 @@ export default {
     }
   },
   watch: {
-    selectedSheetIndex (value) {
-      if (value !== null) {
-        document.getElementById('list_form_buttons')?.classList?.remove('hidden')
-      }
+    selectedSheetIndex () {
+      this.reviewConfirmed = false
+      document.getElementById('list_form_buttons')?.classList?.add('hidden')
+    },
+    mappings: {
+      handler () {
+        this.reviewConfirmed = false
+        document.getElementById('list_form_buttons')?.classList?.add('hidden')
+      },
+      deep: true
     }
   },
   beforeUnmount () {
     document.getElementById('list_form_buttons')?.classList?.add('hidden')
   },
   methods: {
-    t (key) {
-      return this.i18n[key] || key
+    t (key, params = {}) {
+      let value = this.i18n[key] || key
+
+      Object.entries(params).forEach(([param, replacement]) => {
+        value = value.replace(`%{${param}}`, () => replacement)
+      })
+
+      return value
     },
     onDropFiles (e) {
       this.uploadFile(e.dataTransfer.files[0])
     },
     onSelectFile (e) {
       this.uploadFile(e.target.files[0])
+    },
+    cellValue (row, columnIndex) {
+      return (row[columnIndex] ?? '').toString().trim()
+    },
+    fieldValuePresent (field, value) {
+      if (field.type === 'checkbox') {
+        return [true, '1', 'true', 'TRUE', 'True', 'yes', 'YES', 'Yes'].includes(value)
+      }
+
+      return (value ?? '').toString().trim() !== ''
+    },
+    buildSubmission (row) {
+      const submittersIndex = {}
+      const variables = {}
+
+      this.mappings.forEach((mapping) => {
+        if (mapping.is_variable) {
+          if (mapping.column_index != null) {
+            this.assignVariable(variables, mapping.field_name.split('.'), row[mapping.column_index])
+          }
+        } else if (mapping.field_name && mapping.column_index != null) {
+          submittersIndex[mapping.submitter_uuid] ||= {
+            uuid: mapping.submitter_uuid,
+            role: this.submitters.find((s) => s.uuid === mapping.submitter_uuid).name,
+            fields: []
+          }
+
+          if (['name', 'email', 'phone', 'external_id'].includes(mapping.field_name.toLowerCase())) {
+            submittersIndex[mapping.submitter_uuid][mapping.field_name.toLowerCase()] = row[mapping.column_index]
+          }
+
+          const fieldType = this.fieldTypesIndex[mapping.submitter_uuid]?.[mapping.field_name]
+
+          if (fieldType && fieldType !== 'phone') {
+            submittersIndex[mapping.submitter_uuid].fields.push({
+              name: mapping.field_name, default_value: row[mapping.column_index], readonly: true
+            })
+          }
+        }
+      })
+
+      if (Object.keys(submittersIndex).length === 0) return null
+
+      const submission = { submitters: this.submitters.map((s) => submittersIndex[s.uuid]).filter(Boolean) }
+
+      if (Object.keys(variables).length !== 0) {
+        submission.variables = variables
+      }
+
+      return submission
+    },
+    submissionDuplicateKey (submission) {
+      const recipients = submission.submitters.map((submitter) => {
+        return [submitter.uuid, (submitter.email || '').toString().trim().toLowerCase()]
+      })
+
+      return JSON.stringify(recipients.sort())
+    },
+    confirmReview () {
+      if (this.hasValidationErrors || !this.submissionsData.length) return
+
+      this.reviewConfirmed = true
+      document.getElementById('list_form_buttons')?.classList?.remove('hidden')
     },
     addMapping (submitter) {
       this.mappings.push({ uuid: v4(), field_name: '', column_index: null, submitter_uuid: submitter.uuid })
@@ -576,23 +864,47 @@ export default {
       })
     },
     uploadFile (file) {
+      if (!file || this.isLoading) return
+
+      if (!file.name || !file.name.toLowerCase().endsWith('.csv')) {
+        return alert(this.t('csv_file_only'))
+      }
+
+      if (file.size > this.maxFileSize) {
+        return alert(this.t('csv_file_too_large', { size: Math.round(this.maxFileSize / 1024 / 1024) }))
+      }
+
       this.isLoading = true
+      this.reviewConfirmed = false
+      this.spreadsheet = null
+      this.selectedSheetIndex = null
+      this.mappings = []
+
+      document.getElementById('list_form_buttons')?.classList?.add('hidden')
 
       const formData = new FormData()
 
       formData.append('file', file)
 
-      return fetch('/upload_spreadsheet', {
+      return fetch(this.uploadUrl, {
         method: 'POST',
         body: formData,
         headers: {
           'X-CSRF-Token': this.authenticityToken
         }
-      }).then(resp => resp.json()).then((data) => {
-        if (data.error) {
-          return alert(data.error)
+      }).then(async (resp) => {
+        const data = await resp.json().catch(() => ({}))
+
+        if (!resp.ok || data.error) {
+          throw new Error(data.error || this.t('upload_failed'))
         }
 
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error(this.t('upload_failed'))
+        }
+
+        return data
+      }).then((data) => {
         this.spreadsheet = data
 
         if (data.length === 1) {
@@ -600,8 +912,11 @@ export default {
 
           this.buildDefaultMappings()
         }
+      }).catch((error) => {
+        alert(error.message)
       }).finally(() => {
         this.isLoading = false
+        if (this.$refs.input) this.$refs.input.value = ''
       })
     }
   }

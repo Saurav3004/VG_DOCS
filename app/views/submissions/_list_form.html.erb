@@ -1,1 +1,26 @@
-<%= render 'submissions/bulk_send_placeholder' %>
+<% import_list_i18n = I18n.t('import_list', locale: :en).merge(I18n.t('import_list', default: {}).to_h).with_indifferent_access %>
+<%= form_for '', url: template_submissions_path(template), html: { autocomplete: 'off' }, data: { turbo_frame: :_top } do |f| %>
+  <import-list
+    data-template="<%= template.as_json(only: %i[id name fields submitters variables_schema]).to_json %>"
+    data-multitenant="<%= Docuseal.multitenant? %>"
+    data-upload-url="<%= upload_spreadsheet_template_submissions_path(template) %>"
+    data-max-rows="<%= Submissions::ParseCsv::MAX_ROWS %>"
+    data-max-file-size="<%= Submissions::ParseCsv::MAX_FILE_SIZE %>"
+    data-i18n="<%= import_list_i18n.to_json %>"
+  ></import-list>
+  <div id="list_form_buttons" class="hidden">
+    <div class="mt-4">
+      <%= render('submitters_order', f:, template:) if can_send_emails %>
+      <%= render 'send_email', f:, template:, can_send_emails:, viewer_submitter_uuids: %>
+      <%= render 'extra_fields', f: %>
+    </div>
+    <div class="form-control mt-4">
+      <%= f.button class: 'base-button', data: { turbo_submits_with: t('import_list.importing') } do %>
+        <toggle-on-checked data-names="send_email">
+          <span><%= button_title(title: t('import_list.import_button'), disabled_with: t('import_list.importing')) %></span>
+          <span class="hidden"><%= button_title(title: t('import_list.add_recipients_button'), disabled_with: t('import_list.importing')) %></span>
+        </toggle-on-checked>
+      <% end %>
+    </div>
+  </div>
+<% end %>

@@ -1097,6 +1097,59 @@ en: &en
     or: Or
     download: download
     a_sample_spreadsheet_to_fill_and_import: a sample spreadsheet to fill and import
+    upload_csv_spreadsheet: Upload CSV Spreadsheet
+    csv_file_only: Please select a CSV file.
+    csv_file_too_large: CSV file is too large. Maximum size is %{size} MB.
+    csv_file_requirements: CSV only, up to %{size} MB and %{rows} rows.
+    upload_failed: Unable to upload the CSV file.
+    preview: Preview
+    valid_entries: Valid entries
+    invalid_entries: Invalid entries
+    row_error: "Row %{row}: %{errors}"
+    status: Status
+    valid: Valid
+    map_fields_to_preview: Map fields to preview recipient data.
+    preview_limited: Showing the first %{count} of %{total} rows.
+    duplicates_will_be_skipped: "%{count} duplicate row(s) will be skipped."
+    existing_submissions_will_be_skipped: Recipients who already have an active submission for this template will be skipped.
+    review_import: Review Import (%{count})
+    review_confirmed: Review complete. Confirm the import below.
+    email_required: "%{role}: email is required."
+    invalid_email: "%{role}: invalid email address."
+    required_field: "%{field} is required."
+    duplicate_of_row: Duplicate of row %{row}; it will be skipped.
+    import_button: Import Recipients
+    add_recipients_button: Add Recipients
+    importing: Importing
+    import_success:
+      one: Successfully imported %{count} recipient row.
+      other: Successfully imported %{count} recipient rows.
+    duplicates_skipped:
+      one: Skipped %{count} duplicate row.
+      other: Skipped %{count} duplicate rows.
+    column_number: Column %{number}
+    errors:
+      file_required: Please choose a CSV file to upload.
+      invalid_file_type: Only CSV files are supported.
+      file_too_large: CSV file is too large. Maximum size is %{size} MB.
+      empty_file: The CSV file is empty.
+      invalid_encoding: The CSV file must be UTF-8 encoded.
+      invalid_csv: "The CSV file could not be parsed: %{message}"
+      too_many_columns: CSV file has too many columns. Maximum is %{count}.
+      no_data_rows: The CSV file must include a header row and at least one data row.
+      too_many_rows: CSV file has too many rows. Maximum is %{count} data rows.
+      invalid_json: The import data is invalid. Please upload the CSV file again.
+      json_too_large: The import data is too large. Maximum size is %{size} MB.
+      no_recipients: No recipients were found in the import data.
+      no_new_recipients: All recipients in this CSV already have an active submission for this template.
+      no_recipients_in_row: "Row %{row}: no recipients were found."
+      too_many_submitters: "Row %{row}: too many recipients for this template."
+      duplicate_submitters: "Row %{row}: recipient emails should differ."
+      unknown_submitter: "Row %{row}: recipient role was not found in this template."
+      email_required: "Row %{row}: email is required for %{role}."
+      invalid_email: "Row %{row}: invalid email address for %{role}: %{email}"
+      required_field: "Row %{row}: %{field} is required for %{role}."
+      value_too_long: "Row %{row}: %{field} is too long."
   app_tour:
     start: Start
     previous: Previous

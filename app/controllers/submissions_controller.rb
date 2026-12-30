@@ -10,6 +10,16 @@ class SubmissionsController < ApplicationController
     authorize!(:create, Submission)
   end
 
+  before_action only: :upload_spreadsheet do
+    if params[:template_id].present?
+      @template = Template.find(params[:template_id])
+
+      authorize!(:read, @template)
+    end
+
+    authorize!(:create, Submission)
+  end
+
   FIELD_ICONS = {
     'text' => 'text_size', 'signature' => 'writing_sign', 'date' => 'calendar_event',
     'number' => 'square_number_1', 'image' => 'photo', 'initials' => 'letter_case_upper',
@@ -54,8 +64,26 @@ class SubmissionsController < ApplicationController
 
     [params.delete(:subject), params.delete(:body)] if params[:is_custom_message] != '1'
 
+    is_import = params.key?(:submissions_json)
+
+    if is_import
+      normalize_message_submitter_uuids!(params)
+    end
+
+    import_result =
+      if is_import
+        Submissions::ImportList.call(
+          template: @template,
+          user: current_user,
+          submissions_json: params[:submissions_json],
+          params: params.merge('send_completed_email' => true)
+        )
+      end
+
     submissions =
-      if params[:emails].present?
+      if is_import
+        import_result.submissions
+      elsif params[:emails].present?
         Submissions.create_from_emails(template: @template,
                                        user: current_user,
                                        source: :invite,
@@ -74,11 +102,36 @@ class SubmissionsController < ApplicationController
 
     SearchEntries.enqueue_reindex(submissions)
 
-    redirect_to template_path(@template), notice: I18n.t('new_recipients_have_been_added')
-  rescue Submissions::CreateFromSubmitters::BaseError => e
+    notice =
+      if is_import
+        import_notice = I18n.t('import_list.import_success', count: submissions.size)
+
+        if import_result.skipped_duplicates.positive?
+          import_notice = [
+            import_notice,
+            I18n.t('import_list.duplicates_skipped', count: import_result.skipped_duplicates)
+          ].join(' ')
+        end
+
+        import_notice
+      else
+        I18n.t('new_recipients_have_been_added')
+      end
+
+    redirect_to template_path(@template), notice: notice
+  rescue Submissions::CreateFromSubmitters::BaseError, Submissions::ImportList::Error,
+         Submitters::NormalizeValues::BaseError, ActiveRecord::RecordInvalid => e
     render turbo_stream: turbo_stream.replace(:submitters_error, partial: 'submissions/error',
                                                                  locals: { error: e.message }),
            status: :unprocessable_content
+  end
+
+  def upload_spreadsheet
+    table = Submissions::ParseCsv.call(params[:file])
+
+    render json: [[params[:file].original_filename.to_s, table]]
+  rescue Submissions::ParseCsv::Error => e
+    render json: { error: e.message }, status: :unprocessable_content
   end
 
   def destroy
